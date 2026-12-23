@@ -1,0 +1,27 @@
+// Cloudflare hosting settings. Nothing here publishes anything by itself.
+// Deploying needs Ben's or Boris's OK first. See setup.md.
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "boristsang-com",
+  "compatibility_date": "2026-12-22",
+  "main": "./worker/index.js", // The email sign-up. Everything else is plain files.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/confirm"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // The email list. The first deploy creates the database and writes its id here. Keep that id.
+  "d1_databases": [{ "binding": "DB", "database_name": "boristsang-list" }],
+  // Ten tries a minute from one connection, which can be a whole school or office.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "8765", "simple": { "limit": 10, "period": 60 } }],
+  // Off, so visitors' IP addresses aren't stored. Errors aren't saved either. To watch them live, run "npx wrangler tail".
+  "observability": { "enabled": false },
+  // Once a day, delete addresses nobody confirmed.
+  "triggers": { "crons": ["17 3 * * *"] },
+  // The id of the "Newsletter" segment in Resend. It isn't a secret. The three secrets (RESEND_API_KEY, RESEND_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY) are set with "npx wrangler secret put", never here.
+  "vars": { "RESEND_SEGMENT": "b0d4dd4f-49a5-40dc-be57-a7572968e0de" },
+  // At launch, delete the two slashes in front of "routes" to put the site on the real domain. It replaces the "Under construction" page.
+  // "routes": [{ "pattern": "boristsang.com", "custom_domain": true }]
+}

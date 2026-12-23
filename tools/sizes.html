@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every screen size</title>
+<style>body{margin:0;padding:24px;background:#eef1ec;color:#102b22;font:14px system-ui}h1{margin:0 0 6px}p{margin:0 0 24px}#grid{display:flex;gap:22px 16px;flex-wrap:wrap;align-items:flex-start}figure{margin:0}figcaption{padding-bottom:5px}.frame{position:relative;overflow:hidden;border-radius:6px;background:#102b22}iframe{position:absolute;top:0;left:0;transform-origin:top left;border:0}</style>
+<h1>Every screen size</h1><p>Run <code>node tools/serve.mjs</code>, then open <code>/tools/sizes</code>. Add <code>?page=privacy</code> or <code>?page=/%23about</code> to see another page or section. Still mode, so nothing moves.</p><div id="grid"></div>
+<script>
+const page = new URLSearchParams(location.search).get('page') || '/';
+const [path, hash] = (page.startsWith('/') ? page : '/' + page).split('#');
+[['Small phone',320,568],['iPhone',390,844],['Big Android',412,915],['Foldable, closed',344,882],['Foldable, open',673,841],['Square window',800,800],['iPad upright',820,1180],['Big iPad upright',1024,1366],['Phone sideways',844,390],['iPad sideways',1180,820],['4:3 screen',1024,768],['5:4 screen',1280,1024],['Laptop 16:10',1440,900],['Desktop 16:9',1920,1080],['Ultrawide 21:9',3440,1440],['Super ultrawide 32:9',5120,1440]].forEach(([label,width,height]) => {
+  const scale = Math.min(260 / width, 300 / height), figure = document.createElement('figure'), caption = document.createElement('figcaption'), frame = document.createElement('div'), view = document.createElement('iframe');
+  caption.textContent = label + ' · ' + width + ' × ' + height;
+  frame.className = 'frame'; frame.style.width = width * scale + 'px'; frame.style.height = height * scale + 'px';
+  view.src = path + '?still' + (hash ? '#' + hash : ''); view.title = label;
+  view.style.cssText = 'width:' + width + 'px;height:' + height + 'px;transform:scale(' + scale + ')';
+  frame.append(view); figure.append(caption, frame); document.querySelector('#grid').append(figure);
+});
+</script></html>

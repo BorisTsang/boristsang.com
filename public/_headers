@@ -1,0 +1,21 @@
+# Read by Cloudflare, never served. tools/serve.mjs applies the same rules locally.
+# challenges.cloudflare.com is Turnstile, the bot check on the email form. It's the only outside address allowed.
+# The sha256 value allows the one small script in each page's <head>. If you edit that script, run tools/check.mjs for the new value.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com 'sha256-iEwlCs+tTy0S6MUnk4Im7PjQEfwccGy7+IH/GYKse2c='; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# These files never change under the same name. To replace one, give the new file a new name.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Test addresses stay out of search results.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
