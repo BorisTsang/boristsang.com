@@ -61,8 +61,10 @@ for (const f of pages) {
 // The pictures in the confirmation email.
 for (const [, u] of readFileSync(new URL('../worker/sender.js', import.meta.url), 'utf8').matchAll(/<img src="\$\{[^}]+\}([^"]+)"/g)) { const t = local(u); if (t) used.add(t); else bad(`the confirmation email: missing file ${u}`); }
 for (const f of files.filter((x) => /\.(css|webmanifest)$/.test(x))) for (const [, u] of read(f).matchAll(/(?:url\("|"src": ")([^"]+)"/g)) { const t = local(u); if (t) used.add(t); else bad(`${f}: missing file ${u}`); }
+// An IndexNow key file is named after the key inside it. Search engines read it, no page links to it.
+const indexNow = (f) => /^[0-9a-f]{32}\.txt$/.test(f) && read(f).trim() === f.slice(0, -4);
 for (const f of files) {
-  if (!used.has(f) && !/LICENSE\.txt$/.test(f)) bad(`${f} is published but nothing uses it`);
+  if (!used.has(f) && !/LICENSE\.txt$/.test(f) && !indexNow(f)) bad(`${f} is published but nothing uses it`);
   if (/\.jpg$/.test(f) && readFileSync(join(root, f)).includes('Exif\0\0')) bad(`${f} still has camera data inside`);
 }
 for (const [, u] of read('sitemap.xml').matchAll(/<loc>https:\/\/boristsang\.com([^<]*)<\/loc>/g)) if (!local(u)) bad('sitemap lists a missing page: ' + u);

@@ -139,7 +139,7 @@
 </div>
 <p class="tagline">I build whatever I’m curious about.</p>
 <div class="actions">
-<a class="cta" href="https://www.youtube.com/@BorisTsang" target="_blank" rel="noopener"><span class="cta-pill"><svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><path fill="currentColor" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"></path><path class="tri" d="M11.2 14.3V5.7L18.5 10z"></path></svg><span class="cta-l"><span class="bt"><span>Learn to build with AI</span></span><span class="vh"> on YouTube</span></span><span class="cta-arr ba" aria-hidden="true"><span>↗</span></span></span></a>
+<a class="cta" href="#build"><span class="cta-pill"><span class="cta-l"><span class="bt"><span>Learn to build with AI</span></span></span><span class="cta-arr ba" aria-hidden="true"><span>↓</span></span></span></a>
 </div>
 </div>
 <button class="motion" type="button" hidden aria-label="Pause background video"><svg class="ic-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx=".5"></rect><rect x="9.5" y="2.5" width="3" height="11" rx=".5"></rect></svg><svg class="ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.6v10.8a.5.5 0 0 0 .76.43l8.4-5.4a.5.5 0 0 0 0-.86l-8.4-5.4A.5.5 0 0 0 5 2.6z"></path></svg></button>
@@ -238,17 +238,21 @@
 </div>
 <img class="f-boris" loading="lazy" decoding="async" src="/media/boris-cutout-900.webp" srcset="/media/boris-cutout-520.webp 520w, /media/boris-cutout-900.webp 900w" sizes="(max-aspect-ratio:1/1) 80vw, 34vw" alt="Boris" width="900" height="845">
 <div class="f-copy">
-<p class="ftext">One build per video, so you can <span class="nw">make your own.</span></p>
 <form class="sub" action="/api/subscribe" method="post" data-sitekey="0x4AAAAAAG9aoKyOYhEOKTxF">
 <div class="sub-top">
 <img class="sub-av" loading="lazy" decoding="async" src="/media/boris-face.jpg" alt="Boris" width="72" height="72">
 <div>
 <p class="sub-h" id="sub-h">Get new builds by email.</p>
-<p class="sub-p" id="sub-p">I only email when a new video is out.</p>
+<p class="sub-p" id="sub-p">One email per new video. You get:</p>
 </div>
 </div>
+<ul class="sub-get" id="sub-get">
+<li>the video</li>
+<li>what I built and the decisions behind it</li>
+<li>how to make your own version</li>
+</ul>
 <div class="sub-row">
-<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@email.com" aria-label="Your email" aria-describedby="sub-h sub-p sub-status sub-legal">
+<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@email.com" aria-label="Your email" aria-describedby="sub-h sub-p sub-get sub-status sub-legal">
 <button type="submit"><span class="bt"><span>Send me builds</span></span></button>
 </div>
 <div class="vh" aria-hidden="true"><input type="text" name="extra" tabindex="-1" autocomplete="off"></div>

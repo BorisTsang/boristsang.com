@@ -694,7 +694,7 @@ button.lc-btn{border:0;color:var(--off);cursor:pointer}
 .hero,.hero .pin,.slide,.film{overflow:visible!important}
 .site,.slide.light,.slide.dark,.film,.hero .pin,.foot,.legal,.lost,body{background:none!important;color:#102b22!important}
 .site :is(h1,h2,p,a,li){color:#102b22!important;opacity:1!important}
-.site :is(.s-lead,.s-after,.s-pay,.rec-lead,.rec-go,.tm,.f-copy,.journey li,.wd>span,.roll-in){opacity:1!important;transform:none!important}
+.site :is(.s-lead,.s-after,.s-pay,.rec-lead,.rec-go,.tm,.f-copy,.journey li,.wd>span,.roll-in,.bl){opacity:1!important;transform:none!important}
 .sl-in,.beat,.legal,.foot,.film .opening{padding:.5cm 0!important}
 .herocopy{text-align:left!important;padding:.5cm 0}
 .sl-in,.legal,.lost,.f-grid,.lc-body{display:block!important}
@@ -715,7 +715,7 @@ button.lc-btn{border:0;color:var(--off);cursor:pointer}
 @media (max-width:1339px) and (min-aspect-ratio:10001/10000){.f-boris{display:none}.sub-av{display:block}.f-grid{grid-template-columns:minmax(0,1fr) auto}}
 @media (max-width:639px) and (min-aspect-ratio:10001/10000){.sub-av{display:none}}
 /* Tall screens: he stands under the headline, on the line above the form. His size follows the height, so the email button still fits on the first screen of a normal phone (390 × 664 and up). */
-@media (max-aspect-ratio:1/1){.f-grid{row-gap:0}.f-boris{width:min(calc(66*var(--vw)),calc(29*var(--svh)),calc(460 * var(--u)));margin:calc(12 * var(--u)) 0 0}.finale .f-copy{transform:none;padding-top:calc(20 * var(--u));border-top:calc(1.5 * var(--u)) solid rgba(255,250,241,.45)}.finale .sub{margin-top:calc(22 * var(--u))}}
+@media (max-aspect-ratio:1/1){.f-grid{row-gap:0}.f-boris{width:min(calc(66*var(--vw)),calc(29*var(--svh)),calc(460 * var(--u)));margin:calc(12 * var(--u)) 0 0}.finale .f-copy{transform:none;padding-top:calc(20 * var(--u));border-top:calc(1.5 * var(--u)) solid rgba(255,250,241,.45)}}
 /* Zoomed-in and very small windows that are wider than tall: one column, so nothing runs off the edge. */
 @media (max-width:639px) and (min-aspect-ratio:10001/10000){.f-grid{grid-template-columns:minmax(0,1fr)}.f-grid .f-copy{grid-area:auto;justify-self:stretch}.sub{max-width:none}}
 @media (max-width:760px) and (min-aspect-ratio:10001/10000){.f-alt .rec-link{margin:0}}
@@ -776,3 +776,24 @@ main a,main button,.foot a,.foot button{scroll-margin-block:calc(84 * var(--u)) 
 /* Safari paints the space around the page in the colour of anything sticky that reaches the edge of the screen, and keeps that colour after it has gone.
    It skips a box with nothing of its own to show, so the story's frame is hidden and only the words and cards inside it are visible. It looks the same. */
 @media screen{.film-pin{visibility:hidden}.film-pin>:not(.film-safe){visibility:visible}}
+
+/* One hero button. It goes to the last section, where the email form and the YouTube link are, so it has no YouTube icon. */
+.cta-pill{padding:0 calc(26 * var(--u))}
+.cta-arr{margin-left:0}
+.cta .bt>span::after{content:"Get new builds";content:"Get new builds" / ""}
+/* Smaller buttons on phones. An invisible edge keeps each one easy to tap. */
+@media (max-width:599px){
+.cta-pill{--h:calc(44 * var(--u));min-height:var(--h);padding:0 calc(20 * var(--u));gap:calc(8 * var(--u))}
+.cta-l{font-size:calc(15 * var(--u))}.cta-arr{font-size:calc(14 * var(--u))}
+.site .nav .hi,.site .top.scrolled .nav .hi{--h:calc(36 * var(--u));min-height:var(--h);padding:0 calc(10 * var(--u))}
+.site .nav>.menu-btn{min-width:calc(64 * var(--u));min-height:calc(36 * var(--u));padding:0 calc(13 * var(--u));font-size:calc(14 * var(--u))}
+.site .nav>.menu-btn::after{content:"";position:absolute;inset:calc(-6 * var(--u)) 0}
+.site .nav .hi::after{inset:calc(-6 * var(--u)) 0}
+}
+@media (max-height:500px) and (min-aspect-ratio:109/100){.cta-pill{--h:calc(46 * var(--u));min-height:var(--h);padding:0 calc(20 * var(--u));gap:calc(8 * var(--u))}.cta-l{font-size:calc(15 * var(--u))}.cta-arr{font-size:calc(14 * var(--u))}}
+/* What an email has in it. */
+.sub-get{list-style:none;margin:calc(-10 * var(--u)) 0 calc(20 * var(--u));padding:0;font:400 clamp(calc(15 * var(--u)),calc(.3*var(--vw)) + calc(13 * var(--u)),calc(17 * var(--u)))/1.5 var(--sans);color:var(--off)}
+.sub-get li{position:relative;padding-left:1.5em}
+.sub-get li::before{content:"";position:absolute;left:.15em;top:.42em;width:.62em;height:.32em;border:solid var(--mint);border-width:0 0 .13em .13em;transform:rotate(-45deg)}
+/* The sign-up is the first thing in its column now, so it needs no line above it. */
+.finale .sub{margin-top:0;padding-top:0;border-top:0}

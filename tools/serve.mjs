@@ -45,6 +45,12 @@ export function serve(port = 8765, host = '127.0.0.1') {
       if (r.path.startsWith('/') && (r.path === path || (r.path.endsWith('*') && path.startsWith(r.path.slice(0, -1))))) r.set.forEach(([k, v]) => { head[k] = v; });
     }
     delete head['Strict-Transport-Security']; // The preview is plain http.
+    // The real Turnstile key only works on the real site, so the preview uses Cloudflare's public test key.
+    if (file.endsWith('index.html')) {
+      const page = Buffer.from(readFileSync(file, 'utf8').replace(/data-sitekey="[^"]*"/, 'data-sitekey="1x00000000000000000000AA"'));
+      res.writeHead(status, { ...head, 'Content-Length': page.length });
+      return void res.end(req.method === 'HEAD' ? undefined : page);
+    }
     const size = statSync(file).size; // Cloudflare sends whole files, never a part, so this does too.
     res.writeHead(status, { ...head, 'Content-Length': size });
     if (req.method === 'HEAD') res.end(); else createReadStream(file).pipe(res);
