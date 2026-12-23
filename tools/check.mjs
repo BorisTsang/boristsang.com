@@ -17,10 +17,7 @@ import { serve } from './serve.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public'), args = process.argv.slice(2);
 // Things on the site that someone still has to say yes to. When they do, delete the line here.
 const WAITING = [
-  ['larpcrew.com', 'larpcrew.com showed Cloudflare error 1000 (its DNS points to an address that isn\'t allowed) on 23 December 2026. Check it opens before launch.'],
   ['data-sitekey="1x0000', 'The email form still has Cloudflare\'s public test key. Put the real Turnstile site key in public/index.html.'],
-  ['youtube.com/@BorisTsang', 'The main button goes to a YouTube channel that had no videos on 23 December 2026.'],
-  ['github.com/BorisTsang', 'The About section links to a GitHub profile that had no public projects on 23 December 2026.'],
 ];
 // Pages that only make sense after a click, so search engines skip them.
 const HIDDEN = ['404.html', 'confirm.html', 'didnt-work.html', 'subscribed.html', 'unsubscribe.html', 'unsubscribed.html'];

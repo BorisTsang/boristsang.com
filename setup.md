@@ -93,7 +93,7 @@ The privacy policy says there's no tracking, so these have to match it. Cloudfla
 
 ### 7. The real domain
 
-- [ ] Finish "Before" in `launch-checklist.md`, then run `node tools/check.mjs --launch`. It fails on purpose until the test key, the empty segment, larpcrew.com and the YouTube channel are sorted.
+- [ ] Run `node tools/check.mjs --launch`.
 - [ ] In Cloudflare, open the "Under construction" Worker, then its Domains & Routes, and note what's there. Keep the old Worker so you can switch back.
 - [ ] In `wrangler.jsonc`, delete the two slashes in front of `"routes"` and run `npx wrangler deploy` again. If it asks to point the existing domain to this script, say yes. If the old Worker has a **Route** for boristsang.com, remove it right after.
 - [ ] Open the site, `/privacy`, `/terms`, a made-up address like `/nope`, and `www.boristsang.com`. Check the padlock and that no errors show in the browser console.
