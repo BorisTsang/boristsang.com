@@ -13,7 +13,7 @@
     "not_found_handling": "404-page"
   },
   // The email list. The first deploy creates the database and writes its id here. Keep that id.
-  "d1_databases": [{ "binding": "DB", "database_name": "boristsang-list" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "boristsang-list", "database_id": "7afe2cdc-b6b6-4fee-8e9c-4f96d9a7d3d2" }],
   // Ten tries a minute from one connection, which can be a whole school or office.
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "8765", "simple": { "limit": 10, "period": 60 } }],
   // Off, so visitors' IP addresses aren't stored. Errors aren't saved either. To watch them live, run "npx wrangler tail".
