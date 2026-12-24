@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(d){d.classList.add("js");addEventListener("load",function(){if(!("ready"in d.dataset))d.classList.remove("js")})})(document.documentElement)</script>
+<title>The site playbook | Boris Tsang</title>
+<meta name="description" content="How boristsang.com was made with AI: the brief, the prompts, the mistakes and the checklist.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#102b22">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/paper.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body>
+<div class="site" id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top page">
+<a class="logo" href="/" aria-label="Boris Tsang, home page"><img class="lg-dark" src="/media/bt-mark-dark.svg" alt="" width="64" height="42"><img class="lg-white" src="/media/bt-mark-white.svg" alt="" width="64" height="42"></a>
+<nav class="nav" aria-label="Sections">
+<div class="secs">
+<a class="home" href="/">Home</a>
+<a href="/#about">About</a>
+<a href="/#story">Story</a>
+<a href="/#larpcrew">LarpCrew</a>
+<a href="/#build">Build along</a>
+</div>
+<a class="hi" href="https://www.youtube.com/@BorisTsang" target="_blank" rel="noopener"><span class="bt"><span>Devlog</span></span><span class="vh"> on YouTube</span><span class="ba" aria-hidden="true"><span>↗</span></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<div class="menu" id="menu" aria-hidden="true" inert>
+<nav aria-label="Menu">
+<a href="/">Home</a>
+<a href="/#about">About</a>
+<a href="/#story">Story</a>
+<a href="/#larpcrew">LarpCrew</a>
+<a href="/#build">Build along</a>
+</nav>
+</div>
+
+<main id="main" tabindex="-1">
+<article class="legal" data-theme="light">
+<div class="legal-head">
+<p class="legal-lead">here you go, all of it</p>
+<h1 class="legal-h1">The site playbook.</h1>
+<p class="legal-date">Bookmark this page, or use the button in your confirmation email to get back here.</p>
+</div>
+<div class="legal-body">
+<p class="legal-intro">This is how this site got made with AI. It has the brief, the prompts, the stuff that went wrong and the checks before launch. Take whatever helps and make your own version.</p>
+<h2 id="short">The short version</h2>
+<p>The design took four days and the first build took one afternoon. The design was slow because things happened in the wrong order. Next time it goes like this:</p>
+<ul>
+<li>Collect every fact, file and link first.</li>
+<li>Pick one big idea and build only that, roughly.</li>
+<li>Build the rest rough, at phone, laptop and ultrawide sizes together.</li>
+<li>Settle the words, then polish.</li>
+<li>Check it like a stranger would, then launch.</li>
+</ul>
+<h2 id="brief">1. Fill in this brief</h2>
+<p>Don’t open a design tool until it’s done. Then paste it into your first message to the AI.</p>
+<pre class="pb-p">SITE BRIEF
+
+Who it's for:
+Who visits it:
+The ONE thing a visitor should do:
+Where that goes, and does it work today?
+
+Sections, in order. For each one:
+- Its job in one sentence
+- The real facts it may use
+- Its link
+
+References, two at most. For each one:
+- Link
+- The exact behaviour I want from it
+- What I don't want from it
+
+Never do (words, colours, topics):
+
+Files: logo, fonts, colours, photos, videos.
+For each: who made it, and am I allowed to use it?</pre>
+<h2 id="idea">2. Pick the big idea</h2>
+<p>Here, it’s the cards that move as you scroll. That idea only arrived on day four, so most of the story work before it went in the bin. Start with this instead:</p>
+<pre class="pb-p">Read the brief. Before building anything, give me three different ideas for the main moment of this site. Each one must come from something true about this person, not a template. For each: one sentence, what happens as I scroll, what art it needs, and what could go wrong. Recommend one. Don't build yet. If a fact is missing, ask. Never make one up.</pre>
+<p>“Make it immersive” gets you nothing. Name one behaviour from one site you like, then say what to swap in. The cards came from asking for the way Apple’s AirPods page holds still while you scroll, but with playing cards.</p>
+<h2 id="rough">3. Build it rough, at three sizes</h2>
+<pre class="pb-p">Build the whole page roughly, with real copy and plain styling. Show me phone (390x844), laptop (1440x900) and ultrawide (3440x1440) side by side every time you show me anything. Only the hero and the main story may fill the screen. Everything else fits its content. Don't polish the header or footer yet.</pre>
+<h2 id="words">4. Settle the words</h2>
+<pre class="pb-p">Go through every line on the page. Keep my way of talking. Cut anything that isn't needed. Remove AI-sounding phrases. Each section should lead into the next. List every fact and where it came from. Flag any you can't source.</pre>
+<h2 id="feedback">5. Give feedback it can use</h2>
+<p>A screenshot and one line beats a long description. Say whether it’s a rule or a one-off, so it gets fixed everywhere.</p>
+<pre class="pb-p">[screenshot]
+Where: phone, About section
+What bugs me: too much empty space on the right
+Rule or one-off? Rule, fix it everywhere</pre>
+<p>If one part takes more than three rounds, stop tweaking it. Ask for three different versions side by side and pick one.</p>
+<h2 id="art">6. Make art that doesn’t look AI-made</h2>
+<p>This prompt set the style of the cards on the home page:</p>
+<pre class="pb-p">The front of a traditional printed playing card: a jack, drawn like a classic court card from an old European deck. Fine woodcut line engraving, flat ink, two-way design mirrored top and bottom.
+
+This is the jack of code. He holds a small open laptop where a jack would hold his sword. The suit symbol is a diamond made of two angle brackets, &lt; and &gt;. Large letter J in the top-left and bottom-right corners with the suit symbol under it. No other text.
+
+Only two ink colours: very dark green #102b22 and warm off-white #fffaf1. Off-white card stock with subtle paper grain and slightly uneven ink, like a real printed card.
+
+The card fills the whole image edge to edge, seen perfectly straight on. No background, no table, no shadow, no hands. No gradients, no glow, no 3D, no cartoon style. Portrait, 2:3.</pre>
+<p>It works because it names an old way of printing instead of a mood, gives exact colours and says what to leave out. For the rest of the set, attach the first card and ask for the same deck.</p>
+<h2 id="wrong">What went wrong</h2>
+<ul>
+<li><strong>AI guessed facts.</strong> Some made-up hobbies and work had to be taken out. Ask where every fact came from.</li>
+<li><strong>Phones came last.</strong> Desktop got finished first, so fixing phones and ultrawide took more than 20 messages.</li>
+<li><strong>Small parts got polished too early.</strong> The header and footer took about 30 messages before the story even worked.</li>
+<li><strong>The tests passed and it was still ugly.</strong> A script finds broken things. It can’t tell you something looks weird, so look at every section yourself.</li>
+<li><strong>Safari did its own thing.</strong> It cuts off anything held in place where its see-through bars start. Try your big idea on an iPhone in week one.</li>
+</ul>
+<h2 id="check">Before you launch</h2>
+<pre class="pb-p">Review the finished page as if you'd never seen it. Check every screen size, contrast, keyboard only, reduced motion, slow internet and code turned off. Open every link and check there's something to see there. Read the privacy policy next to the code. Look at every section yourself, don't just trust the script. List what you found, fix it, and tell me what you couldn't check.</pre>
+<p>If you make something with this, tell me at <a href="mailto:hello@boristsang.com">hello@boristsang.com</a>. I’d like to see it.</p>
+</div>
+</article>
+</main>
+<footer class="foot" data-theme="light">
+<div class="foot-top">
+<div class="foot-mail">
+<p class="f-h">get in touch at</p>
+<a class="foot-email" href="mailto:hello@boristsang.com"><span>hello@boristsang.com</span></a>
+<p class="foot-copied vh" aria-live="polite"></p>
+</div>
+<nav class="foot-social" aria-label="Follow Boris">
+<a href="https://www.youtube.com/@BorisTsang" target="_blank" rel="noopener" title="YouTube"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.02 3.02 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.02 3.02 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.02 3.02 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814M9.545 15.568V8.432L15.818 12z"></path></svg><span class="vh">YouTube</span></a>
+<a href="https://www.instagram.com/imboristsang/" target="_blank" rel="noopener" title="Instagram"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.03.084c-1.277.06-2.149.264-2.91.563a5.9 5.9 0 0 0-2.124 1.388 5.9 5.9 0 0 0-1.38 2.127C.321 4.926.12 5.8.064 7.076s-.069 1.688-.063 4.947.021 3.667.083 4.947c.061 1.277.264 2.149.563 2.911.308.789.72 1.457 1.388 2.123a5.9 5.9 0 0 0 2.129 1.38c.763.295 1.636.496 2.913.552 1.278.056 1.689.069 4.947.063s3.668-.021 4.947-.082c1.28-.06 2.147-.265 2.91-.563a5.9 5.9 0 0 0 2.123-1.388 5.9 5.9 0 0 0 1.38-2.129c.295-.763.496-1.636.551-2.912.056-1.28.07-1.69.063-4.948-.006-3.258-.02-3.667-.081-4.947-.06-1.28-.264-2.148-.564-2.911a5.9 5.9 0 0 0-1.387-2.123 5.86 5.86 0 0 0-2.128-1.38C19.074.322 18.202.12 16.924.066 15.647.009 15.236-.006 11.977 0S8.31.021 7.03.084m.14 21.693c-1.17-.05-1.805-.245-2.228-.408a3.7 3.7 0 0 1-1.382-.895 3.7 3.7 0 0 1-.9-1.378c-.165-.423-.363-1.058-.417-2.228-.06-1.264-.072-1.644-.08-4.848-.006-3.204.006-3.583.061-4.848.05-1.169.246-1.805.408-2.228.216-.561.477-.96.895-1.382a3.7 3.7 0 0 1 1.379-.9c.423-.165 1.057-.361 2.227-.417 1.265-.06 1.644-.072 4.848-.08 3.203-.006 3.583.006 4.85.062 1.168.05 1.804.244 2.227.408.56.216.96.475 1.382.895s.681.817.9 1.378c.165.422.362 1.056.417 2.227.06 1.265.074 1.645.08 4.848.005 3.203-.006 3.583-.061 4.848-.051 1.17-.245 1.805-.408 2.23-.216.56-.477.96-.896 1.38a3.7 3.7 0 0 1-1.378.9c-.422.165-1.058.362-2.226.418-1.266.06-1.645.072-4.85.079s-3.582-.006-4.848-.06m9.783-16.192a1.44 1.44 0 1 0 1.437-1.442 1.44 1.44 0 0 0-1.437 1.442M5.839 12.012a6.161 6.161 0 1 0 12.323-.024 6.162 6.162 0 0 0-12.323.024M8 12.008A4 4 0 1 1 12.008 16 4 4 0 0 1 8 12.008"></path></svg><span class="vh">Instagram</span></a>
+<a href="https://x.com/imBorisTsang" target="_blank" rel="noopener" title="X"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"></path></svg><span class="vh">X</span></a>
+<a href="https://github.com/BorisTsang" target="_blank" rel="noopener" title="GitHub"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg><span class="vh">GitHub</span></a>
+<a href="https://www.linkedin.com/in/boris-tsang-207747454/" target="_blank" rel="noopener" title="LinkedIn"><svg class="si" viewBox="3 3 18 18" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"></path></svg><span class="vh">LinkedIn</span></a>
+</nav>
+<div class="foot-clock" role="group" aria-label="Boris’s local time in Hong Kong">
+<svg class="dial" viewBox="0 0 64 64" aria-hidden="true"><circle class="dial-ring" cx="32" cy="32" r="31"></circle><g class="dial-ticks"><line class="q" x1="32.00" y1="6.50" x2="32.00" y2="3.00"></line><line x1="45.50" y1="8.62" x2="46.50" y2="6.89"></line><line x1="55.38" y1="18.50" x2="57.11" y2="17.50"></line><line class="q" x1="57.50" y1="32.00" x2="61.00" y2="32.00"></line><line x1="55.38" y1="45.50" x2="57.11" y2="46.50"></line><line x1="45.50" y1="55.38" x2="46.50" y2="57.11"></line><line class="q" x1="32.00" y1="57.50" x2="32.00" y2="61.00"></line><line x1="18.50" y1="55.38" x2="17.50" y2="57.11"></line><line x1="8.62" y1="45.50" x2="6.89" y2="46.50"></line><line class="q" x1="6.50" y1="32.00" x2="3.00" y2="32.00"></line><line x1="8.62" y1="18.50" x2="6.89" y2="17.50"></line><line x1="18.50" y1="8.62" x2="17.50" y2="6.89"></line></g><line class="hand h" x1="32" y1="32" x2="32" y2="17"></line><line class="hand m" x1="32" y1="32" x2="32" y2="9.5"></line><line class="hand s" x1="32" y1="37" x2="32" y2="7"></line><circle class="dial-pin" cx="32" cy="32" r="2.2"></circle></svg>
+<div class="clock-read">
+<p class="clock"><span class="clock-tz">HKT</span><span class="clock-hm">--:--</span><span class="clock-s">:--</span></p>
+<p class="clock-meta"><span class="clock-day"></span><span>GMT+8</span></p>
+</div>
+</div>
+</div>
+<div class="foot-bar">
+<div class="foot-id"><img src="/media/bt-mark-dark.svg" alt="" width="30" height="20"><small>© 2026 Boris Tsang. All rights reserved.</small></div>
+<div class="foot-legal">
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+<a href="/terms#ai-images">AI images</a>
+</div>
+</div>
+</footer>
+
+</div>
+</body>
+</html>

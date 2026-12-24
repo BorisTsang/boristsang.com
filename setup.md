@@ -1,8 +1,8 @@
 # Setup and deployment
 
-Everything needed to put the site online, in order. This is the only place the setup steps are written down. `launch-checklist.md` covers what to check before and after.
+Everything needed to put the site online, in order. This is the only place the setup steps are written down.
 
-**Nothing here has been done yet, and each part needs a clear yes from Ben or Boris first:** creating the database, the Resend account or its settings, the Turnstile widget, adding keys, changing DNS, and deploying.
+**The site is live since 23 December 2026.** Check each step before doing it again. Each part needs a clear yes from Boris first: creating the database, the Resend account or its settings, the Turnstile widget, adding keys, changing DNS, and deploying.
 
 Already in place, checked with public DNS lookups on 23 December 2026: Resend's sending records for `mail.boristsang.com` (its signing key, and the sender records under `send.mail`), and Cloudflare Email Routing's MX records on `boristsang.com`.
 

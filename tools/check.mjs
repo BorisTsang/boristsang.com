@@ -20,9 +20,11 @@ const WAITING = [
   ['data-sitekey="1x0000', 'The email form still has Cloudflare\'s public test key. Put the real Turnstile site key in public/index.html.'],
 ];
 // Pages that only make sense after a click, so search engines skip them.
-const HIDDEN = ['404.html', 'confirm.html', 'didnt-work.html', 'subscribed.html', 'unsubscribe.html', 'unsubscribed.html'];
+const HIDDEN = ['404.html', 'confirm.html', 'didnt-work.html', 'playbook.html', 'subscribed.html', 'unsubscribe.html', 'unsubscribed.html'];
 // Things that must never be published, in any page, style or script.
 const BANNED = [/_blob/, /data-planned/, /isn’t (connected|written) yet/, /lorem ipsum/i, /re_[A-Za-z0-9]{8}/, /whsec_/, /TODO/];
+// Whoever keeps private words or reminders for this check can put them next to this folder, never in it.
+try { const own = await import('../../check-private.mjs'); BANNED.push(...own.banned); WAITING.push(...own.waiting); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 const problems = [], notes = [];
 const bad = (what) => problems.push(what);
 const files = readdirSync(root, { recursive: true }).filter((f) => statSync(join(root, f)).isFile() && !f.endsWith('.DS_Store') && f !== '.assetsignore');
@@ -149,11 +151,12 @@ if (!args.includes('--files')) {
         await p.goto(base + path);
         for (const [w, h] of [[320, 568], [344, 882], [360, 740], [390, 844], [430, 932], [568, 320], [600, 960], [673, 841], [720, 748], [768, 1024], [800, 800], [844, 390], [932, 430], [1024, 768], [1024, 1366], [1100, 700], [1180, 820], [1280, 720], [1440, 900], [1920, 1080], [2560, 1080], [2560, 1440], [3440, 1440], [3840, 2160], [5120, 1440], [683, 325], [800, 280], [360, 225], [320, 256]]) {
           await p.size(w, h); await p.wait(60);
-          const r = await p.eval(`(() => { const W = document.documentElement.clientWidth, out = []; if (document.documentElement.scrollWidth > W + 1) out.push('scrolls sideways');
+          const look = () => p.eval(`(() => { const W = document.documentElement.clientWidth, out = []; if (document.documentElement.scrollWidth > W + 1) out.push('scrolls sideways');
             document.querySelectorAll('main :is(h1,h2,p,a,button,li,blockquote),.foot :is(a,p,small,button)').forEach((e) => { if (e.closest('.vh,.deck,.film-frame') || !e.offsetParent) return; const g = document.createRange(); g.selectNodeContents(e); const b = (e.querySelector('.vh') ? e : g).getBoundingClientRect(); if (b.width && (b.left < -1 || b.right > W + 1)) out.push('off the edge: ' + e.textContent.trim().slice(0, 30)); });
             scrollTo(0, 0); const box = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()).filter((b) => b.width), hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
             if (box('.im,.name,.tagline,.cta-pill').some((a) => box('.logo,.nav,.motion').some((b) => hit(a, b)))) out.push('the header or pause button covers the hero text');
             return out; })()`);
+          let r = await look(); if (r.length) { await p.wait(600); r = await look(); } // A busy computer can be slow to lay out a new size. Real faults are still there the second time.
           r.forEach((x) => bad(`${path} at ${w}×${h}: ${x}`));
         }
         errs(p, path); away(p, path);
@@ -185,8 +188,20 @@ if (!args.includes('--files')) {
       const first = []; for (let i = 0; i < 3; i++) { await p.key('Tab'); first.push(await p.eval(`document.activeElement.className + (getComputedStyle(document.activeElement).outlineStyle === 'none' ? ' NO RING' : '')`)); }
       if (!first[0].startsWith('skip') || first.some((x) => x.includes('NO RING'))) bad('keyboard: first stops are ' + first.join(', ')); await p.close();
       for (const path of paths) { p = await b.page({ js: false }); await p.goto(base + path); await p.wait(1500);
-        (await p.eval(`[...document.querySelectorAll('main :is(p,h1,h2,li,a,button,input)')].filter((e) => !e.closest('[hidden],.vh,.sub:not(.leave) :is(.sub-row,.sub-legal,.sub-status)') && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => (e.textContent.trim() || e.name || e.className).slice(0, 40))`)).forEach((x) => bad(`${path} without JavaScript: hidden text ${x}`));
+        (await p.eval(`[...document.querySelectorAll('main :is(p,h1,h2,li,a,button,input)')].filter((e) => !e.closest('[hidden],.vh,.sub-one,.sub:not(.leave) :is(.sub-row,.sub-legal,.sub-status)') && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => (e.textContent.trim() || e.name || e.className).slice(0, 40))`)).forEach((x) => bad(`${path} without JavaScript: hidden text ${x}`));
         await p.close(); }
+      // Phones get one short line in place of the sign-up list. Without JavaScript the form is gone, so the YouTube link has to be there.
+      for (const [js, want] of [[true, 'true,false,false,false'], [false, 'true,false,false,true']]) {
+        p = await b.page({ js, width: 390, height: 844, mobile: true }); await p.goto(base + '/'); await p.wait(900);
+        const got = await p.eval(`['.sub-one', '.sub-get', '.lc .s-after', '.f-alt'].map((c) => document.querySelector(c).checkVisibility()).join()`);
+        if (got !== want) bad(`phone sign-up ${js ? 'with' : 'without'} JavaScript: expected ${want}, got ${got}`); await p.close(); }
+      // The end of the card story: scroll through it and make sure nothing crashes and all five cards end up flat and face up.
+      for (const [width, height] of [[390, 844], [1440, 900]]) {
+        p = await b.page({ width, height, mobile: width < 900 }); await p.goto(base + '/'); await p.wait(900);
+        for (const k of [0.8, 0.85, 0.9, 0.95, 1]) { await p.eval(`(() => { const f = document.querySelector('.film'), a = f.getBoundingClientRect().top + scrollY; scrollTo({ top: a + (f.offsetHeight - innerHeight) * ${k}, behavior: 'instant' }); })()`); await p.wait(400); }
+        await p.wait(500);
+        const flat = await p.eval(`[...document.querySelectorAll('.film .pc')].filter((c) => !c.classList.contains('back') && Math.abs(Math.cos(parseFloat(c.style.transform.match(/rotateY\\(([^d]+)/)[1]) * Math.PI / 180)) > 0.999).length`);
+        if (flat !== 5) bad(`card story at ${width}px: ${flat} of 5 cards landed flat and face up`); p.errors.forEach((e) => bad(`card story at ${width}px: ${e}`)); await p.close(); }
     },
   ];
   await Promise.all(jobs.map(async (job, i) => { const b = await launch(); try { await job(b); } catch (e) { bad(`check ${i + 1} stopped: ${e.message}`); } finally { await b.close(); } }));

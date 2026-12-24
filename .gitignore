@@ -3,3 +3,8 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+
+# Notes for coding assistants. They stay on the computer.
+CLAUDE.md
+AGENTS.md
+.claude/

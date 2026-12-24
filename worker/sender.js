@@ -29,15 +29,15 @@ export const remove = (env, email) => ask(env, 'DELETE', contact(email), undefin
 // It comes from the site the link points to, so it also shows on a test address.
 export const askToConfirm = (env, to, link) => ask(env, 'POST', '/emails', {
   from: FROM, reply_to: REPLY_TO, to, subject: 'Confirm your email for boristsang.com',
-  text: `Hey, it’s Boris.\n\nYou’re one step away from getting my new builds by email. Open this link and press the button:\n\n${link}\n\nI only email when a new video is out, and you can unsubscribe any time.\n\nDidn’t sign up on boristsang.com? Ignore this. You won’t be added to the list, and your address will be gone within 40 days.\n\nBoris\nhttps://boristsang.com`,
+  text: `Hey, it’s Boris.\n\nYou’re one step away from the playbook behind my site, and my new builds by email. Open this link and press the button:\n\n${link}\n\nKeep this email, because the same button gets you back to the playbook. After that, I only email when a new video is out, and you can unsubscribe any time.\n\nDidn’t sign up on boristsang.com? Ignore this. You won’t be added to the list, and your address will be gone within 40 days.\n\nBoris\nhttps://boristsang.com`,
   html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Confirm your email</title></head><body style="margin:0;background:#fffaf1">
 <div style="display:none;max-height:0;overflow:hidden">One step left, then I’ll email you when a new video is out.</div>
 <div style="max-width:520px;margin:0 auto;padding:32px 20px 40px;font:17px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#102b22">
 <img src="${new URL(link).origin}/media/email-boris.jpg" width="520" alt="Boris on a park bench" style="display:block;width:100%;height:auto;border:0;border-radius:16px;background:#dfe8dc;color:#102b22;font-size:14px">
 <h1 style="margin:28px 0 12px;font-size:28px;line-height:1.2;letter-spacing:-.02em">Hey, it’s Boris.</h1>
-<p style="margin:0 0 24px">You’re one step away from getting my new builds by email. Press this button, then the one on the page it opens.</p>
+<p style="margin:0 0 24px">You’re one step away from the playbook behind my site, and my new builds by email. Press this button, then the one on the page it opens.</p>
 <p style="margin:0 0 24px"><a href="${link}" style="display:block;padding:18px 26px;border-radius:999px;background:#102b22;color:#fffaf1;font-size:18px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none">Confirm my email</a></p>
-<p style="margin:0 0 28px">I only email when a new video is out, and you can unsubscribe any time.</p>
+<p style="margin:0 0 28px">Keep this email, because the same button gets you back to the playbook. After that, I only email when a new video is out, and you can unsubscribe any time.</p>
 <div style="border-top:1px solid #d8d9cf;padding-top:20px;font-size:14px;color:#45584f">
 <p style="margin:0 0 12px">Button not working? Copy this into your browser:<br><a href="${link}" style="color:#102b22;word-break:break-all">${link}</a></p>
 <p style="margin:0 0 12px">Didn’t sign up on boristsang.com? Ignore this. You won’t be added to the list, and your address will be gone within 40 days.</p>

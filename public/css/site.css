@@ -74,6 +74,12 @@ html.menu-lock{overflow:hidden}
 .hero{--fw:min(100%,calc(calc(100*var(--svh))*2.4));--hc:calc(80 * var(--u))}
 .stage{position:absolute;top:0;bottom:0;left:50%;container:stage/size;width:min(100%,calc(100vh*2.4));width:var(--fw);transform:translateX(-50%);overflow:hidden}
 .shot{position:absolute;inset:0;transform-origin:72% 45%;transform:translate3d(0,calc(var(--q,0)*calc(20*var(--svh))),0) scale(calc(1 + var(--q,0)*.1))}
+/* The photo eases back as About comes up over it. The browser runs this itself, in step with the scroll, so it stays smooth on phones,
+   where a script always draws one step behind. Older browsers with a mouse get it from the script (--q); on older phones the photo just scrolls. */
+@supports (animation-timeline:scroll()){
+@media (prefers-reduced-motion:no-preference){.shot{will-change:transform;animation:ease-back linear both;animation-timeline:scroll(root);animation-range:0 100svh}}
+}
+@keyframes ease-back{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(0,20svh,0) scale(1.1)}}
 .shot picture,.shot img,.shot video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:85% 38%}
 /* Up to 2.4:1 (21:9) the photo fills the hero, as approved. On a frame wider than 16:9 the crop drops sky first, as far as
    keeping the top of the head --hc clear of the top allows, then the bottom. That covers laptops, 1080p and 1440p browser
@@ -113,9 +119,9 @@ html.menu-lock{overflow:hidden}
 .cta:focus-visible{outline:none}
 .cta:focus-visible .cta-pill{outline:calc(2 * var(--u)) solid var(--forest);outline-offset:calc(2 * var(--u));box-shadow:0 0 0 calc(5 * var(--u)) var(--off)}
 /* pause: icon-only circle, bottom right of the video */
-.motion{position:absolute;right:max(var(--gut),calc((100% - var(--maxw)) / 2));bottom:max(clamp(calc(16 * var(--u)),calc(3.6*var(--svh)),calc(36 * var(--u))),env(safe-area-inset-bottom));z-index:2;display:grid;place-items:center;width:calc(44 * var(--u));height:calc(44 * var(--u));padding:0;border:0;border-radius:50%;background:rgba(255,250,241,.55);color:var(--forest);cursor:pointer;opacity:calc(1 - var(--q,0)*2.5);transition:background-color .2s ease,color .2s ease}
+.motion{position:absolute;right:max(var(--gut),calc((100% - var(--maxw)) / 2));bottom:max(clamp(calc(16 * var(--u)),calc(3.6*var(--svh)),calc(36 * var(--u))),env(safe-area-inset-bottom));z-index:2;display:grid;place-items:center;width:calc(44 * var(--u));height:calc(44 * var(--u));padding:0;border:0;border-radius:50%;background:rgba(255,250,241,.55);color:var(--forest);cursor:pointer;transition:background-color .2s ease,color .2s ease,opacity .2s ease,visibility 0s}
 .motion[hidden]{display:none}
-.motion.gone{visibility:hidden}
+.motion.gone{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
 .motion svg{display:block;width:calc(15 * var(--u));height:calc(15 * var(--u));fill:currentColor}
 .motion .ic-play,.motion.paused .ic-pause{display:none}
 .motion.paused .ic-play{display:block}
@@ -142,7 +148,7 @@ html.menu-lock{overflow:hidden}
 /* scroll hint: only for visitors who haven't scrolled yet */
 .stage.nudge{animation:nudge 1.3s var(--ease)}
 @keyframes nudge{0%,100%{translate:0 0}45%{translate:0 -22px}}
-.hint{position:absolute;left:50%;bottom:max(clamp(calc(16 * var(--u)),calc(3.6*var(--svh)),calc(36 * var(--u))),env(safe-area-inset-bottom));z-index:2;display:grid;place-items:center;width:calc(44 * var(--u));height:calc(44 * var(--u));margin-left:calc(-22 * var(--u));border-radius:50%;background:rgba(255,250,241,.55);opacity:calc(1 - var(--q,0)*2.5);animation:fade .4s var(--ease-out) both,bob 2.4s var(--ease) .4s infinite;transition:background-color .2s ease,opacity .3s var(--ease-out)}
+.hint{position:absolute;left:50%;bottom:max(clamp(calc(16 * var(--u)),calc(3.6*var(--svh)),calc(36 * var(--u))),env(safe-area-inset-bottom));z-index:2;display:grid;place-items:center;width:calc(44 * var(--u));height:calc(44 * var(--u));margin-left:calc(-22 * var(--u));border-radius:50%;background:rgba(255,250,241,.55);animation:fade .4s var(--ease-out) both,bob 2.4s var(--ease) .4s infinite;transition:background-color .2s ease,opacity .3s var(--ease-out)}
 .site .hint{color:var(--forest)}
 .hint[hidden]{display:none}
 .hint.out{opacity:0;pointer-events:none}
@@ -171,7 +177,7 @@ section[tabindex="-1"]:focus{outline:none}
 .slide{position:relative;min-height:100vh;min-height:calc(100*var(--svh));overflow:hidden}
 .slide.light{background:var(--off);color:var(--forest)}
 .slide.dark{background:var(--forest);color:var(--off)}
-.sl-in{--slt:clamp(calc(92 * var(--u)),calc(13*var(--svh)),calc(150 * var(--u)));position:relative;display:grid;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:calc(100*var(--svh));padding:var(--slt) max(var(--edge),env(safe-area-inset-right)) 0 max(var(--edge),env(safe-area-inset-left));transform-origin:50% 0;transform:translate3d(0,calc(var(--q,0)*-6svh),0) scale(calc(1 - var(--q,0)*.04))}
+.sl-in{--slt:clamp(calc(92 * var(--u)),calc(13*var(--svh)),calc(150 * var(--u)));position:relative;display:grid;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:calc(100*var(--svh));padding:var(--slt) max(var(--edge),env(safe-area-inset-right)) 0 max(var(--edge),env(safe-area-inset-left))}
 .s-body{align-self:center;min-width:0}
 .s-lead{margin:0 0 .6em;max-width:30em;font:500 clamp(calc(17 * var(--u)),calc(1.1*var(--vw)) + calc(10 * var(--u)),calc(30 * var(--u)))/1.35 var(--sans);opacity:0;transform:translate3d(0,1em,0);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
 .s-pay{margin:0;max-width:12.5em;font:400 min(calc(12*var(--vw)),19vh,calc(var(--maxw) * .12))/.94 var(--display);font-size:min(calc(12*var(--vw)),calc(19*var(--svh)),calc(var(--maxw) * .12));text-transform:uppercase;letter-spacing:-.025em;text-wrap:balance}
@@ -212,9 +218,7 @@ section[tabindex="-1"]:focus{outline:none}
 .sub{margin-top:clamp(calc(28 * var(--u)),calc(5*var(--svh)),calc(44 * var(--u)));padding-top:clamp(calc(24 * var(--u)),calc(4*var(--svh)),calc(36 * var(--u)));border-top:calc(1 * var(--u)) solid rgba(255,250,241,.18);max-width:30em}
 /* A real photo of him beside his own promise. */
 .sub-top{display:flex;align-items:center;gap:calc(16 * var(--u));margin-bottom:calc(20 * var(--u))}
-.sub-av{display:block;flex:none;width:clamp(calc(60 * var(--u)),calc(4.4*var(--vw)),calc(76 * var(--u)));height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover}
 /* On very small sideways phones the column is too narrow for both. */
-@media (max-width:639px) and (min-aspect-ratio:10001/10000){.sub-av{display:none}}
 .sub-p{margin:0;font:400 clamp(calc(15 * var(--u)),calc(.3*var(--vw)) + calc(13 * var(--u)),calc(17 * var(--u)))/1.5 var(--sans);color:rgba(255,250,241,.78);text-wrap:pretty}
 .f-alt{margin:clamp(calc(20 * var(--u)),calc(3*var(--svh)),calc(28 * var(--u))) 0 0;font:400 clamp(calc(15 * var(--u)),calc(.3*var(--vw)) + calc(13 * var(--u)),calc(17 * var(--u)))/1.5 var(--sans);color:rgba(255,250,241,.78)}
 .f-alt .rec-link{display:inline-block;margin:0 0 0 .2em;padding-block:calc(2 * var(--u)) calc(4 * var(--u))}
@@ -232,7 +236,7 @@ section[tabindex="-1"]:focus{outline:none}
 .sub[data-state="error"] .sub-row{box-shadow:inset 0 0 0 calc(1.5 * var(--u)) var(--off)}
 /* footer: brand column + four even link columns, one divider */
 .f-h{margin:0 0 calc(11 * var(--u));}
-.foot-mail .f-h{margin-bottom:calc(19 * var(--u))}
+.foot-mail .f-h{margin-bottom:calc(12 * var(--u))}
 .f-h{font:600 calc(13 * var(--u))/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:rgba(16,43,34,.78)}
 .foot-legal a{position:relative;display:inline-flex;align-items:center;min-height:calc(40 * var(--u));color:var(--forest);font:500 calc(17 * var(--u))/1 var(--sans);text-decoration:none;transition:color .2s ease}
 .foot-legal a:focus-visible{outline:calc(2 * var(--u)) solid var(--forest);outline-offset:calc(2 * var(--u))}
@@ -244,7 +248,11 @@ section[tabindex="-1"]:focus{outline:none}
 /* Contact and the three link columns share one grid, so the space between every pair of columns is the same. */
 /* One row: email on the left, social icons in the middle, the clock on the right. */
 .foot-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(32 * var(--u)) clamp(calc(24 * var(--u)),calc(3*var(--vw)),calc(48 * var(--u)))}
-.foot-email{display:inline-block;padding:calc(2 * var(--u)) 0;font:600 clamp(calc(22 * var(--u)),calc(1*var(--vw)) + calc(15 * var(--u)),calc(30 * var(--u)))/1.2 var(--sans);letter-spacing:-.01em;text-decoration:none;transition:color .2s ease}
+.foot-email{--eh:calc(44 * var(--u));display:inline-block;height:var(--eh);overflow:hidden;font:600 clamp(calc(22 * var(--u)),calc(1*var(--vw)) + calc(15 * var(--u)),calc(30 * var(--u)))/var(--eh) var(--sans);letter-spacing:-.01em;text-decoration:none;transition:color .2s ease}
+/* A click copies the address, because email links fail for people with no mail app set up. The address rolls up and "Copied!" takes its place for a moment. */
+.foot-email>span{position:relative;display:block;transition:transform .4s var(--ease-out)}
+.foot-email>span::after{content:"Copied!";content:"Copied!" / "";position:absolute;left:0;right:0;top:var(--eh);color:var(--mint-deep)}
+.foot-email[data-state="done"]>span{transform:translateY(calc(-1 * var(--eh)))}
 .foot-email:focus-visible{outline:calc(2 * var(--u)) solid var(--forest);outline-offset:calc(4 * var(--u))}
 /* On very wide screens the footer stops growing and sits centred, so its columns stay a readable distance apart. */
 .foot-top,.foot-bar{width:100%;max-width:var(--maxw);margin-inline:auto}
@@ -253,14 +261,6 @@ section[tabindex="-1"]:focus{outline:none}
 .foot-social a{display:grid;place-items:center;width:calc(44 * var(--u));height:calc(44 * var(--u));color:var(--forest);transition:color .2s ease,scale .3s var(--ease-out)}
 .foot-social .si{width:calc(22 * var(--u));height:calc(22 * var(--u))}
 .foot-social a:focus-visible{outline:calc(2 * var(--u)) solid var(--forest);outline-offset:calc(2 * var(--u))}
-/* Copy button: email links fail for people with no mail app set up, so the address can also be copied in one click. */
-.foot-mailrow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10 * var(--u)) calc(14 * var(--u))}
-.foot-copy{display:inline-flex;align-items:center;min-height:calc(34 * var(--u));padding:0 calc(14 * var(--u));border:0;border-radius:calc(9999 * var(--u));background:transparent;box-shadow:inset 0 0 0 calc(1.5 * var(--u)) rgba(16,43,34,.3);color:var(--forest);font:500 calc(13 * var(--u))/1 var(--sans);cursor:pointer;transition:color .2s ease,box-shadow .2s ease,scale .16s var(--ease-out)}
-.foot-copy:active{scale:.97}
-.foot-copy:focus-visible{outline:calc(2 * var(--u)) solid var(--forest);outline-offset:calc(2 * var(--u))}
-.foot-copy[data-state="done"]{color:var(--mint-deep);box-shadow:inset 0 0 0 calc(1.5 * var(--u)) var(--mint-deep)}
-@media (hover:hover) and (pointer:fine){.foot-copy:hover{color:var(--mint-deep);box-shadow:inset 0 0 0 calc(1.5 * var(--u)) var(--mint-deep)}}
-@media (pointer:coarse){.foot-copy{min-height:calc(44 * var(--u));padding:0 calc(18 * var(--u))}}
 /* Local time: an analog dial beside the digital time. The second hand ticks; the others creep with it. */
 .foot-clock{display:flex;align-items:center;gap:var(--fs);justify-self:end}
 .dial{display:block;width:clamp(calc(56 * var(--u)),calc(3.6*var(--vw)) + calc(16 * var(--u)),calc(68 * var(--u)));height:auto;flex:none}
@@ -284,7 +284,7 @@ section[tabindex="-1"]:focus{outline:none}
 .foot-id small{font:400 calc(14 * var(--u))/1.4 var(--sans);color:rgba(16,43,34,.85)}
 .foot-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 calc(24 * var(--u));margin-left:auto}
 @media (max-width:1000px){.foot-top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mail clock" "social social"}.foot-mail{grid-area:mail}.foot-clock{grid-area:clock}.foot-social{grid-area:social}}
-@media (max-width:640px){.foot-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"mail" "clock" "social";justify-items:center;text-align:center;row-gap:calc(28 * var(--u))}.foot-clock{justify-self:center}.foot-bar{flex-direction:column;justify-content:center}.foot-id{flex-wrap:wrap;justify-content:center;text-align:center}.foot-legal{margin-left:0;justify-content:center}.foot-mailrow{justify-content:center}}
+@media (max-width:640px){.foot-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"mail" "clock" "social";justify-items:center;text-align:center;row-gap:calc(28 * var(--u))}.foot-clock{justify-self:center}.foot-bar{flex-direction:column-reverse;justify-content:center}.foot-id{flex-wrap:wrap;justify-content:center;text-align:center}.foot-legal{margin-left:0;justify-content:center}}
 @media (max-aspect-ratio:1/1){.f-grid{grid-template-columns:minmax(0,1fr);align-items:start}}
 @media (horizontal-viewport-segments:2){.herocopy{max-width:calc(env(viewport-segment-width 0 0,calc(100*var(--vw))) - calc(6*var(--vw)))}}
 /* header over the forest chapters */
@@ -315,10 +315,10 @@ section[tabindex="-1"]:focus{outline:none}
 .site .top.scrolled.dark .nav .hi:focus-visible,.site .top.menu-open .nav .hi:focus-visible{outline-color:var(--off)}
 /* Over the photo, rings sit on an off-white halo so they read on sky, leaves and bench alike. */
 .site .top:not(.scrolled):not(.menu-open) .nav .hi:focus-visible{box-shadow:0 0 0 calc(5 * var(--u)) var(--off)}
-/* On hover Say hi rolls up to where the click goes. The hidden ::before keeps the pill wide enough for the longer word. */
+/* On hover Devlog rolls up to where the click goes. The hidden ::before keeps the pill wide enough for the longer word. */
 .site .nav .hi .bt>span{position:relative;text-align:center;text-shadow:none}
-.site .nav .hi .bt>span::before{content:"Instagram";content:"Instagram" / "";display:block;height:0;overflow:hidden;visibility:hidden}
-.site .nav .hi .bt>span::after{content:"Instagram";content:"Instagram" / "";position:absolute;left:0;right:0;top:100%;text-align:center;color:var(--ink)}
+.site .nav .hi .bt>span::before{content:"YouTube";content:"YouTube" / "";display:block;height:0;overflow:hidden;visibility:hidden}
+.site .nav .hi .bt>span::after{content:"YouTube";content:"YouTube" / "";position:absolute;left:0;right:0;top:100%;text-align:center;color:var(--ink)}
 @media (hover:hover) and (pointer:fine){
 .site .nav .hi:hover,.sub button:hover{--fx-d:.5s}
 .site .nav .hi:hover::before,.sub button:hover::before{clip-path:inset(0 0 0 0)}
@@ -380,7 +380,7 @@ section[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion:reduce){
 .top,.top.hide,.logo,.nav,.nav a,.secs,.top::before,.cta-pill,.motion,.menu,.menu nav a{transition:none!important}
 .im,.name span,.tagline,.cta,.motion,.hint,.stage.nudge,.top.intro .nav,.top.intro .logo,.shot picture,.shot video{animation:none}
-.s-lead,.s-after,.s-pay .wd,.s-pay .wd>span,.s-pay .hl,.f-copy,.roll-in,.foot,.rec-lead,.rec-go,.tm,.journey::before,.journey li{transition:none!important}
+.s-lead,.s-after,.s-pay .wd,.s-pay .wd>span,.s-pay .hl,.f-copy,.roll-in,.foot,.foot-email>span,.rec-lead,.rec-go,.tm,.journey::before,.journey li{transition:none!important}
 .s-pay .hl{background-size:100% 100%!important}
 .rec-lead,.rec-go,.tm,.journey li{opacity:1!important;transform:none!important}
 .journey::before{transform:none!important}
@@ -435,7 +435,7 @@ section[tabindex="-1"]:focus{outline:none}
 @media (min-width:800px) and (max-width:900px) and (min-aspect-ratio:10001/10000){.rec-body{grid-template-columns:minmax(min-content,1fr) minmax(0,1fr);align-items:end;column-gap:calc(32 * var(--u))}}
 /* Mobile menu: no full-screen takeover. Menu is the rightmost pill, and the sections drop
    straight down from it as a short stack in the header's pill style, 8px apart, over a dimmed page. The section
-   being read is mint. It only navigates: contact stays with Say hi and the footer. Tapping the dimmed page closes it.
+   being read is mint. It only navigates: contact stays in the footer. Tapping the dimmed page closes it.
    The script sets --menu-top to the button's bottom edge, so notches and taller logos can't misplace the stack. */
 @media (max-width:760px){
 .menu{align-items:flex-end;justify-content:flex-start;gap:calc(16 * var(--u));padding:calc(var(--menu-top,calc(max(calc(14 * var(--u)),env(safe-area-inset-top)) + calc(44 * var(--u)))) + calc(8 * var(--u))) max(var(--edge),env(safe-area-inset-right)) max(calc(24 * var(--u)),env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));background:rgba(16,43,34,.72);overflow-y:auto}
@@ -446,13 +446,13 @@ section[tabindex="-1"]:focus{outline:none}
 .site .menu nav a:hover{color:var(--forest)}
 .menu nav a:focus-visible{outline:calc(2 * var(--u)) solid var(--off);outline-offset:calc(3 * var(--u))}
 /* The Menu pill: off-white over the hero, plain text once the bar is scrolled, off-white again while open, with
-   forest text on every slide. The same width says Menu or Close, so Say hi never shifts. */
+   forest text on every slide. The same width says Menu or Close, so Devlog never shifts. */
 .site .nav>.menu-btn{justify-content:center;min-width:calc(74 * var(--u));min-height:calc(44 * var(--u));padding:0 calc(16 * var(--u));border-radius:calc(9999 * var(--u));background-color:var(--off);transition:background-color .3s var(--ease-out),color .2s ease}
 .site .top.scrolled .nav>.menu-btn{background-color:transparent}
 .site .top.menu-open .nav>.menu-btn{background-color:var(--off);color:var(--forest)}
 .site .top.menu-open .nav>.menu-btn:focus-visible{outline-color:var(--off)}
 .site .top:not(.scrolled):not(.menu-open) .nav>.menu-btn:focus-visible{box-shadow:0 0 0 calc(5 * var(--u)) var(--off)}
-/* While the menu is open, Say hi turns to an outline, so the solid pills read as one group hanging from Close. */
+/* While the menu is open, Devlog turns to an outline, so the solid pills read as one group hanging from Close. */
 .site .top.menu-open .nav .hi,.site .top.scrolled.dark.menu-open .nav .hi{background-color:transparent;color:var(--off);box-shadow:inset 0 0 0 calc(1.5 * var(--u)) rgba(255,250,241,.55)}
 }
 @media (max-width:760px) and (hover:hover) and (pointer:fine){.site .menu nav a:hover{background:var(--mint)}}
@@ -467,7 +467,6 @@ section[tabindex="-1"]:focus{outline:none}
 .sub{max-width:none;margin-top:clamp(calc(32 * var(--u)),calc(5*var(--svh)),calc(52 * var(--u)));padding-top:0;border-top:0}
 .sub-h{font-size:clamp(calc(16 * var(--u)),calc(4.4*var(--vw)),calc(28 * var(--u)))}
 .sub-p{font-size:clamp(calc(14.5 * var(--u)),calc(3.7*var(--vw)),calc(20 * var(--u)))}
-.sub-av{width:clamp(calc(56 * var(--u)),calc(9*var(--vw)),calc(84 * var(--u)))}
 .sub-top{gap:calc(14 * var(--u))}
 .sub-note{margin-left:0}
 .f-alt{display:flex;flex-direction:column;align-items:flex-start;gap:calc(2 * var(--u));margin-top:clamp(calc(24 * var(--u)),calc(4*var(--svh)),calc(40 * var(--u)))}
@@ -493,7 +492,7 @@ section[tabindex="-1"]:focus{outline:none}
 html:not(.js) :is(.s-lead,.s-after,.rec-lead,.rec-go,.tm,.journey li,.f-copy,.wd>span){opacity:1;transform:none}
 html:not(.js) .s-pay .hl{background-size:100% 100%}
 html:not(.js) .journey::before{transform:none}
-html:not(.js) :is(.menu-btn,.foot-copy,.foot-clock){display:none}
+html:not(.js) :is(.menu-btn,.foot-clock){display:none}
 /* The card story: one scene that holds still while you scroll, and the same five cards from start to finish. Your scroll is the
    playhead, so scrolling back rewinds it. The script places the cards and says when each line of text is on. 1em is a card's width. */
 .film{--film:5;position:relative;height:calc(100vh + var(--film) * 100vh);height:calc(calc(100*var(--lvh)) + var(--film) * calc(100*var(--svh)));background:var(--forest);color:var(--off)}
@@ -665,8 +664,6 @@ button.lc-btn{border:0;color:var(--off);cursor:pointer}
 .legal-head{position:static}
 .legal-h1{font-size:min(calc(17*var(--vw)),calc(130 * var(--u)))}
 }
-/* The footer's third legal link needs the room, so the bottom row centres a little earlier than in the design. */
-@media (max-width:760px){.foot-bar{flex-direction:column;justify-content:center}.foot-legal{margin-left:0;justify-content:center}}
 /* About without the testimonial: his line and link move beside 2020, so wide screens have no empty half. */
 @media (min-width:901px) and (min-aspect-ratio:10001/10000){
 .rec-body:not(:has(.tm)){grid-template-columns:minmax(0,1fr)}
@@ -683,7 +680,7 @@ button.lc-btn{border:0;color:var(--off);cursor:pointer}
 @media (max-aspect-ratio:1/1){.beat-4 .s-pay .hl{white-space:nowrap}}
 /* On paper or saved as a PDF: just the words and the photo, in reading order. */
 @media print{
-.top,.menu,.skip,.motion,.hint,.foot-clock,.foot-copy,.deck,.film-frame,.film-safe,.shot video,.cta,.sub,.f-alt,.lc-btn span{display:none!important}
+.top,.menu,.skip,.motion,.hint,.foot-clock,.deck,.film-frame,.film-safe,.shot video,.cta,.sub,.f-alt,.lc-btn span{display:none!important}
 .site *{animation:none!important;transition:none!important}
 .hero,.hero .pin,.slide,.sl-in,.film,.film-pin{height:auto!important;min-height:0!important}
 .film.still>.film-pin{display:block!important}
@@ -705,19 +702,12 @@ button.lc-btn{border:0;color:var(--off);cursor:pointer}
 .f-copy{margin-top:.4cm!important}
 }
 
-/* "what I build": a real photo of Boris, cut out. On wide screens he stands on the footer's edge between the headline and the form. */
-.finale{--pb:clamp(calc(80 * var(--u)),calc(8*var(--vw)),calc(160 * var(--u)))}
-.f-boris{display:block;align-self:end;justify-self:center;width:100%;max-width:calc(74*var(--svh));height:auto;margin-bottom:calc(-1 * var(--pb))}
-@media (min-aspect-ratio:10001/10000){.finale .s-pay{max-width:3em}.f-grid{grid-template-columns:auto minmax(0,1fr) minmax(0,auto);column-gap:clamp(calc(20 * var(--u)),calc(2.4*var(--vw)),calc(56 * var(--u)))}}
-@media (min-aspect-ratio:10001/10000){.f-boris{justify-self:auto;width:132%;max-width:calc(80*var(--svh));margin-left:-16%}}
-/* One picture of him at a time: the small round one takes over where there's no room between the headline and the form. */
-.sub-av{display:none}
-@media (max-width:1339px) and (min-aspect-ratio:10001/10000){.f-boris{display:none}.sub-av{display:block}.f-grid{grid-template-columns:minmax(0,1fr) auto}}
-@media (max-width:639px) and (min-aspect-ratio:10001/10000){.sub-av{display:none}}
-/* Tall screens: he stands under the headline, on the line above the form. His size follows the height, so the email button still fits on the first screen of a normal phone (390 × 664 and up). */
-@media (max-aspect-ratio:1/1){.f-grid{row-gap:0}.f-boris{width:min(calc(66*var(--vw)),calc(29*var(--svh)),calc(460 * var(--u)));margin:calc(12 * var(--u)) 0 0}.finale .f-copy{transform:none;padding-top:calc(20 * var(--u));border-top:calc(1.5 * var(--u)) solid rgba(255,250,241,.45)}}
+/* "what I build": the headline on the left, the form on the right. */
+@media (min-aspect-ratio:10001/10000){.finale .s-pay{max-width:3em;font-size:min(calc(14*var(--vw)),calc(27*var(--svh)),calc(var(--maxw) * .148))}.finale .sub{width:min(calc(37*var(--vw)),calc(var(--maxw) * .39));min-width:100%;max-width:none}.f-grid{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(calc(20 * var(--u)),calc(2.4*var(--vw)),calc(56 * var(--u)))}}
+/* Tall screens: a line between the headline and the form. */
+@media (max-aspect-ratio:1/1){.f-grid{row-gap:calc(28 * var(--u))}.finale .f-copy{transform:none;padding-top:calc(20 * var(--u));border-top:calc(1.5 * var(--u)) solid rgba(255,250,241,.45)}}
 /* Zoomed-in and very small windows that are wider than tall: one column, so nothing runs off the edge. */
-@media (max-width:639px) and (min-aspect-ratio:10001/10000){.f-grid{grid-template-columns:minmax(0,1fr)}.f-grid .f-copy{grid-area:auto;justify-self:stretch}.sub{max-width:none}}
+@media (max-width:639px) and (min-aspect-ratio:10001/10000){.f-grid{grid-template-columns:minmax(0,1fr)}.f-grid .f-copy{grid-area:auto;justify-self:stretch}.finale .sub{width:auto}}
 @media (max-width:760px) and (min-aspect-ratio:10001/10000){.f-alt .rec-link{margin:0}}
 @media (max-width:500px) and (min-aspect-ratio:10001/10000){.rec-lead .nw{white-space:normal}}
 .tagline{text-wrap:balance}
@@ -777,10 +767,10 @@ main a,main button,.foot a,.foot button{scroll-margin-block:calc(84 * var(--u)) 
    It skips a box with nothing of its own to show, so the story's frame is hidden and only the words and cards inside it are visible. It looks the same. */
 @media screen{.film-pin{visibility:hidden}.film-pin>:not(.film-safe){visibility:visible}}
 
-/* One hero button. It goes to the last section, where the email form and the YouTube link are, so it has no YouTube icon. */
+/* One hero button. It goes to Instagram. The header button goes to YouTube. */
 .cta-pill{padding:0 calc(26 * var(--u))}
 .cta-arr{margin-left:0}
-.cta .bt>span::after{content:"Get new builds";content:"Get new builds" / ""}
+.cta .bt>span::after{content:"On Instagram";content:"On Instagram" / ""}
 /* Smaller buttons on phones. An invisible edge keeps each one easy to tap. */
 @media (max-width:599px){
 .cta-pill{--h:calc(44 * var(--u));min-height:var(--h);padding:0 calc(20 * var(--u));gap:calc(8 * var(--u))}
@@ -797,3 +787,38 @@ main a,main button,.foot a,.foot button{scroll-margin-block:calc(84 * var(--u)) 
 .sub-get li::before{content:"";position:absolute;left:.15em;top:.42em;width:.62em;height:.32em;border:solid var(--mint);border-width:0 0 .13em .13em;transform:rotate(-45deg)}
 /* The sign-up is the first thing in its column now, so it needs no line above it. */
 .finale .sub{margin-top:0;padding-top:0;border-top:0}
+/* Phones: LarpCrew and What I build share one short shape, on one left edge. A lead, a headline, then one thing to do.
+   Computers and tablets keep the fuller version. Without JavaScript the form can't work, so the YouTube link stays. */
+.sub-one{display:none}
+@media (max-width:599px) and (max-aspect-ratio:1/1){
+.slide.rec.lc>.sl-in,.slide.finale>.sl-in{padding-block:calc(72 * var(--u))}
+.lc-body,.finale .f-grid{row-gap:calc(24 * var(--u))}
+.lc .s-after,.finale :is(.sub-top,.sub-get),html.js .finale .f-alt{display:none}
+.finale .f-copy{padding-top:0;border-top:0}
+.sub-one{display:block;margin:0 0 calc(20 * var(--u));font:400 clamp(calc(16 * var(--u)),calc(4.2*var(--vw)),calc(22 * var(--u)))/1.45 var(--sans);color:rgba(255,250,241,.86);text-wrap:pretty}
+.finale .sub-legal{margin-top:calc(12 * var(--u))}
+}
+/* The button sits inside the field. Below 360 px there isn't room to see what you type, so it goes underneath. */
+@media (min-width:360px) and (max-width:599px) and (max-aspect-ratio:1/1){
+.finale .sub-row{flex-direction:row;align-items:center;gap:calc(4 * var(--u));padding:calc(5 * var(--u));background:rgba(255,250,241,.06);box-shadow:inset 0 0 0 calc(1.5 * var(--u)) rgba(255,250,241,.45)}
+.finale .sub-row:focus-within,.finale .sub[data-state="error"] .sub-row{box-shadow:inset 0 0 0 calc(2 * var(--u)) var(--off)}
+.finale .sub-row:has(button:focus){box-shadow:inset 0 0 0 calc(1.5 * var(--u)) rgba(255,250,241,.45)}
+.finale .sub input,.finale .sub input:focus,.finale .sub[data-state="error"] input{flex:1;height:calc(48 * var(--u));padding:0 calc(6 * var(--u)) 0 calc(17 * var(--u));background:none;box-shadow:none}
+.finale .sub button{--h:calc(48 * var(--u));width:auto;padding:0 calc(18 * var(--u));font-size:calc(15 * var(--u))}
+}
+/* Pressing a button squashes it a little. Letting go springs it back just past its size, then to rest. */
+@media (prefers-reduced-motion:no-preference){
+.site .cta-pill,.site .sub button,.site .lc-btn{transition:scale .45s cubic-bezier(.3,1.9,.5,1)}
+.site .nav .hi{transition:background-size .3s var(--ease),background-color .3s var(--ease-out),color .2s ease,box-shadow .3s var(--ease-out),scale .45s cubic-bezier(.3,1.9,.5,1)}
+.site .cta:active .cta-pill,.site .sub button:active,.site .lc-btn:active,.site .nav .hi:active{scale:1.015 .93;transition-duration:.1s;transition-timing-function:var(--ease-out)}
+}
+/* The line under a headline follows it in, instead of waiting for it to finish. */
+.slide .s-after{transition-delay:.55s}
+.slide.lc .s-after{transition-delay:.25s}
+/* The playbook: prompts to copy, in boxes that wrap. */
+.pb-p{margin:calc(4 * var(--u)) 0 calc(20 * var(--u));padding:calc(18 * var(--u)) calc(20 * var(--u));border-radius:calc(14 * var(--u));background:rgba(16,43,34,.07);font:400 .92em/1.6 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere}
+/* Phones have room for one quote. This one says the work was good, which does more for trust than hard work. */
+@media (max-width:639px) and (max-aspect-ratio:1/1){
+.tm-q p:not(.tm-more){display:none}
+.tm-q .tm-more{display:block;margin:0;font:500 calc(20 * var(--u))/1.3 var(--sans);letter-spacing:-.015em;color:var(--forest)}
+}

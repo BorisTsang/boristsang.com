@@ -285,6 +285,8 @@ class Page {
     const ease = (x) => x * x * x * (x * (6 * x - 15) + 10);
     const out = (x) => 1 - Math.pow(1 - x, 3);
     const mix = (a, b, k) => a + (b - a) * k;
+    // Follow-through: a swing past the mark, a smaller one back, then rest. It is 0 at both ends, so the resting places never change.
+    const swing = (x) => 8 * x * (1 - x) * (1 - x) * Math.sin(2 * Math.PI * x);
     const KEYS = ['x', 'y', 'w', 'rz', 'ry', 'rx', 'tz', 'sh', 'up'];
     // up is how far the card is off the table, which decides where its shadow falls.
     const pose = (o) => Object.assign({ x: 0, y: 0, w: 1, rz: 0, ry: 0, rx: 0, tz: 0, sh: 0, up: 0.06 }, o);
@@ -307,20 +309,21 @@ class Page {
       const [b1, b2, b3, b4] = beats, left = b1.offsetLeft, cw = b3.offsetWidth, slt = b1.offsetTop, mid = W / 2;
       const gap = clamp(H * 0.045, 12, 72);
       const l = { W, H, P: pin.clientHeight, tall, mid, slt };
-      // One hand under a block of text: as big as the width and the space left allow, sitting on the bottom edge.
+      // One hand under a block of text: as big as the width and the space left allow. On tall screens the cards lie on the table whole,
+      // because Safari on iPhone cuts anything that holds still in a straight line above its address bar.
       const hand = (b, fw, fh, ct) => {
         const th = b.offsetHeight, w = Math.min(cw / fw, (H - slt - th - gap) / fh), free = Math.max(0, H - slt - th - gap - fh * w);
         b.style.setProperty('--y', (slt + free * 0.45).toFixed(1) + 'px');
         return { w, top: H - (fh - ct) * w, text: slt + free * 0.45, end: slt + free * 0.45 + th };
       };
       // On wide screens the first hand sits beside its words, whole, level with them. On tall ones it stays under them.
-      if (tall) l.h1 = hand(b1, 1.86, 2.2, 0.05);
+      if (tall) l.h1 = hand(b1, 2.12, 2.46, 0.06);
       else {
         const x0 = left + b1.offsetWidth + 0.03 * W, x1 = W - Math.max(0.35 * left, 0.02 * W), w = Math.min((x1 - x0) / 2.68, (H - 0.8 * slt) / 1.95);
         l.h1 = { w, x: (x0 + x1) / 2, top: 0.53 * H - 0.86 * w };
         b1.style.setProperty('--y', Math.max(slt, 0.53 * H - b1.offsetHeight / 2).toFixed(1) + 'px');
       }
-      l.h3 = tall ? hand(b3, 1.86, 2.5, 0.06) : hand(b3, 3.92, 1.22, 0.06);
+      l.h3 = tall ? hand(b3, 2.36, 2.68, 0.06) : hand(b3, 3.92, 1.22, 0.06);
       // Where the pack waits: just its top edge over the bottom of the screen, while the page is still scrolling.
       // Close under the opening words, so the two read as one picture.
       const op = film.querySelector('.opening'), ob = op.offsetTop + op.offsetHeight;
@@ -328,44 +331,44 @@ class Page {
       // The joker, close up.
       if (tall) {
         const th = b2.offsetHeight, m = clamp(H * 0.03, 20, 90), zone = slt + th + m;
-        l.wj = Math.min(cw * 0.8, (H - zone) / 0.98); l.jx = left + Math.min(cw / 2, cw - 0.74 * l.wj); l.jtop = zone + 0.06 * l.wj;
-        l.wp = Math.min(cw * 0.96, H * 0.86 / 1.5);
+        l.wj = Math.min(cw * 0.8, (H - zone) / 1.74); l.jx = left + Math.min(cw / 2, cw - 0.74 * l.wj); l.jtop = zone + 0.06 * l.wj;
       } else {
         const col = (cw - 0.02 * W) / 2.12, right = left + col + 0.02 * W, rw = cw - col - 0.02 * W;
         l.wj = Math.min(rw * 0.88, (H - slt) / 1.12); l.jx = right + Math.min(rw / 2, rw - 0.629 * l.wj) + 0.018 * W; l.jtop = slt + 0.06 * l.wj;
         b2.style.setProperty('--y', Math.max(slt, (H - b2.offsetHeight) / 2).toFixed(1) + 'px');
       }
-      // The throw: around the words, never over them.
+      // The throw: around the words, never over them. Cards that leave one after the other go to opposite sides, so they don't meet.
       const t4 = b4.offsetHeight, y4 = (H - t4) / 2, e4 = y4 + t4, w5 = tall ? Math.min(W * 0.35, H * 0.175, (H * 0.975 - e4) / 1.98) : Math.min(W * 0.155, H * 0.25, (H * 0.975 - e4) / 1.93);
       b4.style.setProperty('--y', y4.toFixed(1) + 'px');
       const above = (lx, up, rz) => pose({ x: lx * W + w5 / 2, y: y4 - (up + 0.75) * w5, w: w5, rz });
       const below = (lx, dn, rz) => pose({ x: lx * W + w5 / 2, y: e4 + (dn + 0.75) * w5, w: w5, rz });
       l.thrown = tall
-        ? [above(0.03, 0.2, -14), above(0.36, 0.95, 9), below(0.06, 0.2, 11), below(0.57, 0.34, -12), above(0.62, 0.18, 13)]
-        : [above(0.04, 0.24, -14), above(0.3, 0.68, 9), below(0.13, 0.2, 11), below(0.67, 0.26, -12), above(0.8, 0.2, 13)];
+        ? [above(0.03, 0.2, -14), below(0.57, 0.34, -12), above(0.62, 0.18, 13), below(0.06, 0.2, 11), above(0.36, 0.95, 9)]
+        : [above(0.04, 0.24, -14), below(0.67, 0.26, -12), below(0.13, 0.2, 11), above(0.3, 0.68, 9), above(0.8, 0.2, 13)];
       l.w5 = w5;
       // The shut pack waits where the motto will be, close under the line that asks for it.
       const ask = b4.querySelector('.s-lead'), t0 = y4 + ask.offsetTop + ask.offsetHeight + clamp(H * 0.02, 10, 24);
       l.w4 = Math.min(w5 * 1.35, (H - t0 - 0.03 * H) / 1.6); l.y4 = t0 + 0.77 * l.w4;
-      l.big = Math.ceil(Math.max(l.wj, l.wp || 0) * 1.02); l.small = Math.ceil(Math.max(l.h1.w, l.h3.w) * 1.04);
+      l.big = Math.ceil(l.wj * 1.02); l.small = Math.ceil(Math.max(l.h1.w, l.h3.w) * 1.04);
       L = l;
     };
 
-    // The hand on tall screens cascades down the card instead of fanning out: k counts places from the top.
-    const step = (k, n, x, top, w) => { const p = k / (n - 1); return turned(x + (-0.27 + 0.54 * p) * w, top + k * (n > 4 ? 0.37 : 0.38) * w, w, 1.5, -6 + 12 * p); };
+    // The hand on tall screens cascades across the table instead of fanning out: k counts places from the top.
+    const step = (k, n, x, top, w) => { const p = k / (n - 1); return turned(x + (n > 4 ? 0.58 : 0.45) * (2 * p - 1) * w, top + k * 0.25 * w, w, 1.5, -6 + 12 * p); };
     const place = (i, t) => {
       const { W, H, P, tall, mid } = L, jack = i < JOKER, j = loose[i];
       let p, z = 1 + i;
       if (jack) {
         // 1. Under the opening words, the top of a pack, face up and close to you. It scrolls in with the page; when the scene
         //    holds, it carries on at the same speed and glides to a halt, turning to face you and opening into a hand on the way.
-        const w = L.h1.w * mix(tall ? 1.3 : 1.7, 1, ease(seg(t, 0, 0.92))), stop = L.h1.top + (tall ? i * 0.38 * L.h1.w : 0);
+        const w = L.h1.w * mix(tall ? 1.3 : 1.7, 1, ease(seg(t, 0, 0.92))), stop = L.h1.top + (tall ? i * 0.25 * L.h1.w : 0);
         const top = tall ? mix(L.wait, stop, ease(seg(t, 0.04 + 0.03 * (3 - i), 0.8 + 0.03 * i)))
           : L.wait + (stop - L.wait) * out(seg(t, 0, Math.max(0.3, 3 * (L.wait - stop) / (H * PACE))));
         const open = ease(seg(t, 0.26 + 0.02 * i, 0.94 + 0.02 * i)), k = i / 3, shut = 1 - open, face = 1 - ease(seg(t, -0.34, 0.74));
         const more = { ry: -34 * face, rx: 5 * open, tz: (i - 3) * 0.02 * w * shut, up: mix(0.025, 0.07 + 0.015 * i, open) };
-        p = tall ? turned(mid + (-0.27 + 0.54 * k) * open * w, top, w, 1.5, (-6 + 12 * k) * open, more)
-          : turned(mix(mid, L.h1.x, ease(seg(t, 0.06, 0.84))), top, w, 2.6, (-19 + 38 * k) * (1 + 0.06 * seg(t, 1, 1.6)) * open, more);
+        const flick = open * (1 + 0.22 * swing(seg(t, 0.72, 1.24))); // The hand opens a touch too far, then settles.
+        p = tall ? turned(mid + (-0.45 + 0.9 * k) * open * w, top, w, 1.5, (-6 + 12 * k) * flick, more)
+          : turned(mix(mid, L.h1.x, ease(seg(t, 0.06, 0.84))), top, w, 2.6, (-19 + 38 * k) * (1 + 0.06 * seg(t, 1, 1.6)) * mix(open, flick, 0.5), more);
         p.rz += (-9 * face + (i < 3 ? [4.2, -2.6, 1.7][i] : 0)) * shut;
       } else p = pose({ x: mid, y: P + 1.2 * L.wj, w: L.wj, ry: 180 });
       // 3. AI. The joker looms up, turns over and lands on top of the jacks, which close up behind him.
@@ -373,13 +376,16 @@ class Page {
       if (jack) {
         const k = ease(seg(t, 1.42 + 0.02 * i, 1.94 + 0.02 * i));
         if (k > 0) p = blend(p, turned(L.jx, L.jtop, L.wj * 0.985, 1.5, 5 + (tall ? [-7, -3.8, 3.2, 6.6] : [-4.6, -2, 5, 9.5])[i], { ry: sway, rx: 4, sh: 0.16, up: 0.05 }), k);
+        if (k > 0) p.w *= 1 - 0.03 * Math.sin(Math.PI * seg(t, 1.92, 2.14)); // The pack gives a little as he lands on it.
       } else if (t > 1.38) {
         const on = turned(L.jx, L.jtop, L.wj, 1.5, 5 - 1.5 * seg(t, 2.1, 2.8), { ry: sway, rx: 4, up: 0.11 });
-        const from = pose({ x: L.jx + 0.3 * L.wj, y: P + 0.95 * L.wj, w: L.wj * 1.08, rz: 25, ry: 196, up: 0.5 });
-        // On tall screens he comes right up over the old words, face first by the time he's there, and leaves the new ones behind him.
-        const over = tall ? pose({ x: mid, y: 0.47 * H, w: L.wp, rz: -3, up: 0.6 }) : null;
-        p = tall ? blend(blend(from, over, out(seg(t, 1.38, 1.7))), on, ease(seg(t, 1.68, 2.1))) : blend(from, on, ease(seg(t, 1.4, 2.04)));
-        p.ry = mix(196, sway, ease(seg(t, tall ? 1.42 : 1.5, tall ? 1.76 : 1.94))); z = 9;
+        // On tall screens he slides in from the side, like a card being dealt.
+        const from = tall ? pose({ x: W + 1.1 * L.wj, y: L.jtop + 1.05 * L.wj, w: L.wj * 1.05, rz: 42, ry: 196, up: 0.5 })
+          : pose({ x: L.jx + 0.3 * L.wj, y: P + 0.95 * L.wj, w: L.wj * 1.08, rz: 25, ry: 196, up: 0.5 });
+        const go = ease(seg(t, 1.4, 2.04)); p = blend(from, on, go);
+        if (tall) p.y -= 0.12 * L.wj * Math.sin(Math.PI * go); // A hand deals in a curve, not a straight line.
+        p.rz += 2.4 * swing(seg(t, 1.9, 2.24));
+        p.ry = mix(196, sway, ease(seg(t, 1.5, 1.94))); z = 9;
       }
       // 4. The hand of five. The jacks leave a gap, the joker drops into it, and the hand closes round him.
       if (t > 2.8) {
@@ -400,24 +406,31 @@ class Page {
           }
         }
       }
-      // 5. The hand closes where the motto is about to be, takes a breath, and goes everywhere.
+      // 5. The hand squares up, the pack turns over as one, and the cards are dealt off the top, one after another. They follow the
+      //    rules real cards do: only the top card can leave, it needs air under it before it can spin, and it lands flat.
       if (t > 3.96) {
-        const g = ease(seg(t, 3.98 + 0.012 * i, 4.34)), wait = ease(seg(t, 4.28, 4.42));
-        const shut = pose({ x: W / 2 + (i - 2) * 1.5, y: L.y4 + (i - 2) * -1.5 + wait * 0.1 * L.w4, w: L.w4 * (1 - 0.05 * wait), rz: 4 + j * 1.6, ry: 180, up: 0.025 });
+        const n = (tall ? [0, 1, 2, 3, 4] : [0, 1, 3, 4, 2])[i];   // Place in the hand, from the back. Turned over, the back card is on top.
+        const g = ease(seg(t, 3.98, 4.18)), f = ease(seg(t, 4.16, 4.38)), wait = ease(seg(t, 4.3, 4.42));
+        const messy = Math.cos(Math.PI * f) ** 2, air = Math.sin(Math.PI * f), wind = seg(t, 4.18, 4.3);
+        const shut = pose({ x: W / 2 + (i - 2) * 1.5 * messy, y: L.y4 + ((i - 2) * -1.5) * messy + wait * 0.12 * L.w4, w: L.w4 * (1 + 0.1 * air) * (1 - 0.06 * wait),
+          rz: 4 * (1 - wait) + j * 1.6 * messy * wind, ry: 180 * f, tz: (n - 2) * 0.006 * L.w4, up: 0.03 + 0.55 * air });
         p = blend(p, shut, g);
-        const s = 4.4 + [0, 0.03, 0.07, 0.1, 0.05][i], d = seg(t, s, s + 0.52);
+        z = f < 0.5 ? 1 + n : 20 - n;
+        // Phones have less room: there the joker goes last, once the cards he lands on are down.
+        const s = tall ? 4.42 + [0, 0.09, 0.13, 0.18, 0.42][n] : 4.42 + 0.06 * n, d = seg(t, s, s + (tall ? 0.42 : 0.5));
         if (d > 0) {
-          const home = L.thrown[i], low = home.y > H / 2, e = out(d), arc = Math.sin(Math.PI * d), drift = seg(t, 4.95, 6.3);
+          const home = L.thrown[i], e = out(d), h = 4 * d * (1 - d), drift = seg(t, 4.95, 6.3), up = 0.03 + 0.012 * n * e + 0.95 * h;
+          const spin = seg(d, tall ? 0.25 : 0.12, tall ? 0.8 : 0.88); // On phones a card turns over once.
           p = pose({
             x: mix(shut.x, home.x, e) + (home.x - W / 2) * 0.05 * drift,
-            y: mix(shut.y, home.y, e) + (low ? 0.05 * arc : -0.05 * arc) * H + (low ? 0 : home.y - H / 2) * 0.07 * drift,
-            w: mix(shut.w, L.w5, e) * (1 + (low ? 0.1 : 0.34) * arc),
-            rz: mix(shut.rz, home.rz, e) + [-75, 60, -28, 24, 85][i] * Math.sin(Math.PI * e) + 2 * drift,
-            // They land at slightly different angles, the way thrown cards do.
-            rx: [9, -6, 8, -7, 6][i] * e, up: 0.03 + 0.09 * e + 0.8 * arc,
-            ry: mix(180, [712, 366, 368, 713, 727][i], out(seg(d, 0, 0.92))),
+            y: mix(shut.y, home.y, e) + (home.y > H / 2 ? 0 : home.y - H / 2) * 0.07 * drift,
+            w: mix(shut.w, L.w5, e) / (1 - 0.95 * h / 4.6), // Higher is closer to you, so it looks bigger.
+            rz: mix(shut.rz, home.rz, e) + (tall ? [-34, 30, -28, -24, 60] : [-75, 60, -28, 24, 85])[i] * Math.sin(Math.PI * e) + 2 * drift,
+            rx: 7 * h * [1, -1, 1, -1, 1][i], tz: shut.tz * (1 - e), up,
+            ry: 180 + (tall ? 180 : [540, 180, 180, 540, 540][i]) * mix(spin, ease(spin), 0.4),
           });
-          z = 12 + i;
+          // Whichever card is higher is drawn on top.
+          z = 20 + Math.round(up * 1000);
         }
       }
       p.z = z; return p;
@@ -431,7 +444,7 @@ class Page {
     line(0, '.s-lead', 0.3, 1.56); line(0, '.s-pay', 0.36, 1.56); line(0, '.s-after', 0.82, 1.56);
     line(1, '.s-lead', 1.66, 2.88); line(1, '.s-pay', () => (L.tall ? 1.7 : 1.74), 2.88); line(1, '.s-after', 2.12, 2.88); line(1, '.s-after+.s-after', 2.22, 2.88);
     line(2, '.s-lead', 2.96, 4.06); line(2, '.s-pay', () => (L.tall ? 3.08 : 3.16), 4.06); line(2, '.s-after', () => (L.tall ? 3.24 : 3.44), 4.06);
-    line(3, '.s-lead', 4.12, 99); line(3, '.s-pay', 4.56, 99);
+    line(3, '.s-lead', 4.12, 99); line(3, '.s-pay', () => (L.tall ? 4.84 : 4.66), 99);
 
     // With a mouse, the card under it lifts and tips toward the pointer. grab holds how far along each card is, and which way it leans.
     const mouse = window.matchMedia('(hover:hover) and (pointer:fine)'), grab = cards.map(() => ({ k: 0, a: 0, b: 0 }));
@@ -664,25 +677,33 @@ class Page {
   initFooter() {
     const cr = document.querySelector('.foot-id small');
     if (cr) cr.textContent = cr.textContent.replace(/\d{4}/, new Date().getFullYear());
-    const cp = document.querySelector('.foot-copy');
-    if (cp) cp.addEventListener('click', async () => {
-      const label = cp.querySelector('.foot-copy-l'), live = document.querySelector('.foot-copied');
-      let ok = false;
-      try { await navigator.clipboard.writeText(cp.dataset.copy); ok = true; } catch (err) { ok = false; }
-      if (!ok) {
-        // Some browsers block the clipboard API inside frames: fall back to the older copy command.
-        const ta = document.createElement('textarea');
-        ta.value = cp.dataset.copy; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:absolute;left:-9999px';
-        document.body.appendChild(ta); ta.select();
-        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-        ta.remove(); cp.focus({ preventScroll: true });
-      }
-      label.textContent = ok ? 'Copied' : 'Couldn’t copy';
-      live.textContent = ok ? 'Email address copied.' : 'Couldn’t copy. Select the address to copy it.';
-      cp.dataset.state = ok ? 'done' : 'error';
-      clearTimeout(this._copyT);
-      this._copyT = setTimeout(() => { label.textContent = 'Copy'; cp.dataset.state = ''; live.textContent = ''; }, 2000);
-    });
+    // Clicking the address copies it. Without this script, or when the browser won't copy, it opens a new email instead.
+    const em = document.querySelector('.foot-email');
+    if (em) {
+      const live = document.querySelector('.foot-copied'), address = em.textContent.trim();
+      em.setAttribute('role', 'button');
+      em.setAttribute('aria-label', 'Copy ' + address);
+      em.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); em.click(); } });
+      em.addEventListener('click', async (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        let ok = false;
+        try { await navigator.clipboard.writeText(address); ok = true; } catch (err) { ok = false; }
+        if (!ok) {
+          // Some browsers block the clipboard API inside frames: fall back to the older copy command.
+          const ta = document.createElement('textarea');
+          ta.value = address; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:absolute;left:-9999px';
+          document.body.appendChild(ta); ta.select();
+          try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+          ta.remove(); em.focus({ preventScroll: true });
+        }
+        if (!ok) { window.location.href = em.href; return; }
+        live.textContent = 'Email address copied.';
+        em.dataset.state = 'done';
+        clearTimeout(this._copyT);
+        this._copyT = setTimeout(() => { em.dataset.state = ''; live.textContent = ''; }, 1800);
+      });
+    }
     // Boris's local time (Hong Kong, GMT+8), so people know when they're likely to hear back.
     const clk = document.querySelector('.foot-clock');
     if (clk) {
@@ -738,49 +759,59 @@ class Page {
     window.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('scroll', sync, { passive: true });
   }
+  // Runs on every scroll. Measure first, change things afterwards: mixing the two makes the browser work the page out again in the same frame.
   update() {
-    const hd = document.querySelector('.top');
-    if (hd) {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const d = y - (this._lastY || 0);
-      const hero = document.querySelector('.hero');
-      const now = y > (hero ? hero.offsetHeight - window.innerHeight * 0.6 : 120);
-      hd.classList.toggle('scrolled', now);
+    const $ = (q) => document.querySelector(q);
+    const e = this._els || (this._els = {
+      hd: $('.top'), copy: $('.herocopy'), hero: $('.hero'), about: $('#about'), shot: $('.shot'), motion: $('.motion'), foot: $('.foot'),
+      ids: ['about', 'story', 'larpcrew', 'build'].map((id) => document.getElementById(id)).filter(Boolean),
+      links: Array.from(document.querySelectorAll('.nav a[href^="#"], .menu nav a[href^="#"]')),
+    });
+    const y = window.scrollY || 0, vh = window.innerHeight, d = y - (this._lastY || 0);
+    const heroH = e.hero ? e.hero.offsetHeight : 0;
+    const parts = [...(this._themed || []), e.foot].filter(Boolean).map((el) => { const r = el.getBoundingClientRect(); return { theme: el === e.foot ? 'light' : el.dataset.theme, top: r.top, bottom: r.bottom }; });
+    const across = (line) => parts.filter((r) => r.top <= line && r.bottom > line);
+    const now = y > (e.hero ? heroH - vh * 0.6 : 120);
+    // On the photo the bar has no background, so it must never sit on top of the name.
+    const words = !now && y > 8 && e.copy && e.hd ? e.copy.getBoundingClientRect() : null, clash = !!words && words.top < e.hd.offsetHeight && words.bottom > 0;
+    let at = 'top';
+    if (now) e.ids.forEach((el) => { if (el.getBoundingClientRect().top <= vh * 0.5) at = el.id; });
+    const q = e.about && !this._reduce.matches ? Math.min(1, Math.max(0, 1 - e.about.getBoundingClientRect().top / vh)) : 0;
+
+    if (e.hd) {
+      e.hd.classList.toggle('scrolled', now);
       if (!this._scrolledOnce && y > 4) {
         this._scrolledOnce = true;
         (this._hintTimers || []).forEach(clearTimeout);
-        const h = document.querySelector('.hint');
+        const h = $('.hint');
         if (h && !h.hidden) { h.classList.add('out'); setTimeout(() => { h.hidden = true; }, 450); }
       }
       // Match the bar to the slide under it, and mark the section being read.
-      let theme = '';
-      (this._themed || []).forEach((sl) => { const r = sl.getBoundingClientRect(); if (r.top <= 30 && r.bottom > 30) theme = sl.dataset.theme; });
-      const ft = document.querySelector('.foot');
-      if (ft) { const r = ft.getBoundingClientRect(); if (r.top <= 30 && r.bottom > 30) theme = 'light'; }
-      hd.classList.toggle('dark', theme === 'dark');
-      let at = 'top';
-      if (now) ['about', 'story', 'larpcrew', 'build'].forEach((id) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) at = id; });
-      document.querySelectorAll('.nav a[href^="#"], .menu nav a[href^="#"]').forEach((a) => {
-        const on = a.getAttribute('href') === '#' + at;
-        if (a.classList.contains('on') === on) return;
-        a.classList.toggle('on', on);
-        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-      });
-      if (y <= 120 || d < -6) hd.classList.remove('hide');
-      else if (d > 8 && !hd.contains(document.activeElement)) hd.classList.add('hide');
+      const under = across(30).pop();
+      e.hd.classList.toggle('dark', !!under && under.theme === 'dark');
+      if (at !== this._at) {
+        this._at = at;
+        e.links.forEach((a) => {
+          const on = a.getAttribute('href') === '#' + at;
+          a.classList.toggle('on', on);
+          if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+      }
+      if (clash && !e.hd.contains(document.activeElement)) e.hd.classList.add('hide');
+      else if (y <= 120 || d < -6) e.hd.classList.remove('hide');
+      else if (d > 8 && !e.hd.contains(document.activeElement)) e.hd.classList.add('hide');
       this._lastY = y;
     }
-    // The hero photo eases back while About comes up over it.
-    const hero = document.querySelector('.hero'), about = document.getElementById('about');
-    if (hero && about) {
-      const q = this._reduce.matches ? 0 : Math.min(1, Math.max(0, 1 - about.getBoundingClientRect().top / window.innerHeight));
-      hero.style.setProperty('--q', q.toFixed(3));
-      const b = hero.querySelector('.motion'); if (b) b.classList.toggle('gone', q > 0.4);
-    }
+    // The hero photo eases back while About comes up over it. New browsers do it in the stylesheet, so this is for older ones with a mouse.
+    if (this._easeBack === undefined) this._easeBack = !(window.CSS && CSS.supports('animation-timeline', 'scroll()')) && window.matchMedia('(hover: hover)').matches;
+    if (this._easeBack && e.shot && q !== this._q) e.shot.style.setProperty('--q', q.toFixed(3));
+    this._q = q;
+    if (e.motion) e.motion.classList.toggle('gone', q > 0.2);
     // Colour the page behind everything like the section across the middle of the screen. Safari paints its own bars with it.
-    const mid = window.innerHeight / 2, over = [...(this._themed || []), document.querySelector('.foot')].find((el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
-    document.documentElement.classList.toggle('on-light', !!over && over.dataset.theme === 'light');
-    document.documentElement.classList.toggle('on-dark', !!over && over.dataset.theme === 'dark');
+    const over = across(vh / 2)[0], root = document.documentElement.classList;
+    root.toggle('on-light', !!over && over.theme === 'light');
+    root.toggle('on-dark', !!over && over.theme === 'dark');
+    // The cards go last, because they move on every frame.
     if (this._film) this._film();
   }
 }
