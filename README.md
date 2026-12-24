@@ -4,7 +4,7 @@
 
 The source of my personal website, live at **[boristsang.com](https://boristsang.com)**.
 
-It's plain HTML, CSS and JavaScript. There's no framework, no build step and nothing to install.
+It's plain HTML, CSS and JavaScript. There's no framework and nothing to install. `public/` is ready to serve as it is.
 
 ## What's in it
 
@@ -39,6 +39,7 @@ They cover broken links, the email sign-up, different screen sizes, keyboard use
 | Folder | What's there |
 |---|---|
 | `public/` | The website, exactly as it's served |
+| `src/` | The readable CSS and JavaScript. After editing, run `node tools/minify.mjs` to update `public/` |
 | `worker/` | The email sign-up: join, confirm and unsubscribe |
 | `tools/` | Local preview and tests |
 

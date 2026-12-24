@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from './browser.mjs';
 import { serve } from './serve.mjs';
+import { FILES, small } from './minify.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public'), args = process.argv.slice(2);
 // Things on the site that someone still has to say yes to. When they do, delete the line here.
@@ -30,6 +31,7 @@ const bad = (what) => problems.push(what);
 const files = readdirSync(root, { recursive: true }).filter((f) => statSync(join(root, f)).isFile() && !f.endsWith('.DS_Store') && f !== '.assetsignore');
 const read = (f) => readFileSync(join(root, f), 'utf8');
 const pages = files.filter((f) => f.endsWith('.html'));
+for (const f of FILES) if (read(f) !== small(f)) bad(`${f} is out of date. Run node tools/minify.mjs`);
 const local = (u) => { const p = decodeURI(u.split(/[?#]/)[0]); return p === '/' ? 'index.html' : files.includes(p.slice(1)) ? p.slice(1) : files.includes(p.slice(1) + '.html') ? p.slice(1) + '.html' : null; };
 
 // ---- Files
